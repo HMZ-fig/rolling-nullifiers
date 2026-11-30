@@ -1,0 +1,58 @@
+[
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/aligned-64-0-b5891a61bccf.vk.json",
+    "sha256": "357462482db505f26b32a5d92b17cc8afd56203645e6b2b6252ad27437946c00"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/aligned-64-0-b5891a61bccf.zkey",
+    "sha256": "66dc675e7ff9df1f2043f1a026aa0e894cdd2d80412a5d061e47702672460520"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/aligned-64-0-b5891a61bccf_js/aligned-64-0-b5891a61bccf.wasm",
+    "sha256": "d4af220719b451e3a6c66337ead1c55e932e5b18eb482509db683443dc2e35d1"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/aligned-65536-0-7183cade471e.vk.json",
+    "sha256": "e128b663b0b4d28892d9264a96c01928c70f0224daf7013b87f7ae3d75b2b24d"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/aligned-65536-0-7183cade471e.zkey",
+    "sha256": "8ce7d56a3645a0049476a27c50820b96c4e344f7d498bfa796a58f01382a53ee"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/aligned-65536-0-7183cade471e_js/aligned-65536-0-7183cade471e.wasm",
+    "sha256": "1d607a8a3e121557bf0033eb83973994a1b429d6941a08a3362406353da6804c"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/dyadic-64-0-9e2641c586ca.vk.json",
+    "sha256": "4cc32516cebc17a0c865ea23f23c77c4b45fb8916c01267d7dae1e387cd95a6b"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/dyadic-64-0-9e2641c586ca.zkey",
+    "sha256": "4839084e87691fd36de9d81fedae1dfd789ea99beac0bfa530e92e81cfd08ebd"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/dyadic-64-0-9e2641c586ca_js/dyadic-64-0-9e2641c586ca.wasm",
+    "sha256": "77ac01ba7a67f0f2e89fd3714820589cf0401b51585b90ea24ed59bc2e140e3d"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/dyadic-65536-0-b06f2ff29621.vk.json",
+    "sha256": "ea8aba5a86d33ff5ca6757bb97c392cd195792f48d2dc98cb68f2f44aa880389"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/dyadic-65536-0-b06f2ff29621.zkey",
+    "sha256": "9854dd114a5a1d7c12f28e1a538d0fa5869c1d428c52aab6e999839dcfceadb4"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/build/dyadic-65536-0-b06f2ff29621_js/dyadic-65536-0-b06f2ff29621.wasm",
+    "sha256": "616a252d84ed276462a888205a22e454b216e7c97f920deea89bd18caa1c34a3"
+  },
+  {
+    "path": "research/rolling-nullifiers/v2-pets-upgrade/bench/registry-depth20.json",
+    "sha256": "eabafc3cf6a5510e2895d440b1af667463c6a14d418ef3527ab513d4fc687f58"
+  },
+  {
+    "path": "tmp/pot17-dev-complete.ptau",
+    "sha256": "43381391a7bf78bcf035106c073966edbe3522f4207b053c11f79a01f5a6a77f"
+  }
+]

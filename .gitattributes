@@ -1,0 +1,7 @@
+# Keep byte-for-byte SHA-256 inputs across checkout platforms.
+/v4-pets-accept/** -text
+/v3-pets-final/** -text
+/v2-pets-upgrade/** -text
+/presentation/** -text
+
+/repro/pot17-dev-complete.ptau filter=lfs diff=lfs merge=lfs -text

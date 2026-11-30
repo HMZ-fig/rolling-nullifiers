@@ -1,0 +1,143 @@
+{
+  "immutable": {
+    "storeAndVerifier": true
+  },
+  "ingress": {
+    "tls13AndPinnedPeer": true,
+    "bindingRejects": 2,
+    "unauthorized": 401,
+    "backpressure": 503,
+    "groth16": 0,
+    "orderSignatures": 0,
+    "maximumAdmitted": 1
+  },
+  "revocation": {
+    "tick": 255,
+    "roots": [
+      "12118844199284281640303505454571292400843533706197608610950257941223584242149",
+      "15122967423427356416362239000086964668154718532743085405846947576929162117672"
+    ],
+    "previousPathValid": true,
+    "postRemovalMemberCount": 63,
+    "sequenceAdvancedAtSameTick": true,
+    "revoked": "ROOT_NOT_LIVE",
+    "retainedMember": "ACCEPTED"
+  },
+  "wire": {
+    "rejected": [
+      "INVALID_PUBLIC_ARITY",
+      "NONCANONICAL_SCALAR",
+      "IDENTITY_PROOF_POINT",
+      "IDENTITY_PROOF_POINT"
+    ],
+    "proofCalls": 0
+  },
+  "checkpoint": {
+    "status": "COMMITTED_CHECKPOINT_DEFERRED",
+    "feedRecords": 1
+  },
+  "retick": {
+    "rejectedAt": 64,
+    "freshTick": 65,
+    "staleCode": "TICK_MISMATCH",
+    "sameMessageAndNonce": true,
+    "newProofGeneratedOnline": true,
+    "regenerationMs": 1665.5852,
+    "publishedOnce": true
+  },
+  "crashes": [
+    {
+      "interruption": "partial",
+      "feedBeforeRestart": 0,
+      "feedAfterRetry": 1,
+      "startup": {
+        "snapshot": false,
+        "replayed": 0,
+        "truncatedBytes": 12,
+        "pending": 0,
+        "reopenMs": 11.309399999999869,
+        "pushed": 0,
+        "deduplicated": 0,
+        "drainMs": 0.07950000000005275
+      }
+    },
+    {
+      "interruption": "synced",
+      "feedBeforeRestart": 0,
+      "feedAfterRetry": 1,
+      "startup": {
+        "snapshot": false,
+        "replayed": 1,
+        "truncatedBytes": 0,
+        "pending": 1,
+        "reopenMs": 4.509699999999839,
+        "pushed": 1,
+        "deduplicated": 0,
+        "drainMs": 4.738200000000006
+      }
+    },
+    {
+      "interruption": "afterFeedSync",
+      "feedBeforeRestart": 1,
+      "feedAfterRetry": 1,
+      "startup": {
+        "snapshot": false,
+        "replayed": 1,
+        "truncatedBytes": 0,
+        "pending": 1,
+        "reopenMs": 6.596900000000005,
+        "pushed": 0,
+        "deduplicated": 1,
+        "drainMs": 4.626499999999851
+      }
+    }
+  ],
+  "ttl": {
+    "expiredAtExactCutoff": true,
+    "pendingRetainedAcrossExpiry": true,
+    "inactiveReceiptRejected": true
+  },
+  "differential": {
+    "requests": 285,
+    "agreement": 285,
+    "counts": {
+      "ACCEPTED": 204,
+      "RATE_CONFLICT": 24,
+      "DUPLICATE_REQUEST": 12,
+      "MESSAGE_BINDING": 16,
+      "INVALID_G2_SUBGROUP": 4,
+      "INVALID_GROTH16": 4,
+      "INVALID_VERSION": 4,
+      "TICK_MISMATCH": 8,
+      "rotation": 1,
+      "ROOT_NOT_LIVE": 9
+    },
+    "acceptedFeedRows": 204,
+    "observerBoundary": true,
+    "capacityOnlyWouldPermitLaneConflicts": 24,
+    "plaintextQuotaViolations": 0,
+    "checkedTagEncodings": 2994,
+    "restarts": [
+      {
+        "snapshot": true,
+        "replayed": 6,
+        "truncatedBytes": 0,
+        "pending": 0,
+        "reopenMs": 9.460199999999531,
+        "pushed": 0,
+        "deduplicated": 0,
+        "drainMs": 0.06130000000121072
+      },
+      {
+        "snapshot": true,
+        "replayed": 4,
+        "truncatedBytes": 0,
+        "pending": 0,
+        "reopenMs": 11.037000000000262,
+        "pushed": 0,
+        "deduplicated": 0,
+        "drainMs": 0.02959999999802676
+      }
+    ]
+  }
+}
