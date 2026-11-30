@@ -411,7 +411,7 @@ def check_submission_source(markdown, tex):
               "publicly released under a permissive open-source license upon acceptance, with nothing withheld",
               "alongside the paper through the PoPETs anonymous review portal",
               "includes pinned SHA-256 digests and offline reproduction scripts")
-    prose(markdown, "## Ethical Considerations", "## Open Science", "## AI Use",
+    prose(markdown, "## Ethical Considerations", "## Open Science", "## AI contribution disclosure",
           "https://eprint.iacr.org/2016/260",
           "László Babai and Péter Frankl", "version 2.2, October 2022")
     require("https://eprint.iacr.org/2016/260" in tex and
