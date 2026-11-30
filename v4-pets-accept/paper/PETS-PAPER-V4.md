@@ -314,9 +314,9 @@ node test/test_relay_v4.mjs
 node bench/run_long_lived_eval.mjs
 ~~~
 
-## AI Use
+## AI contribution disclosure
 
-OpenAI ChatGPT and Codex were used to help draft and revise prose and proofs, develop verification and artifact scripts, typeset the paper, check statements against code and frozen data, and prepare feedback during pre-submission review. Figures 1 and 2 were rendered from protocol descriptions with generative AI assistance, as indicated in their captions. Benchmark results come from the recorded executable tests. Integer cover checks are reproducible with the standalone verifier. The human authors retain responsibility for the accuracy, originality and integrity of the paper, the research and the submitted artifacts, including AI-assisted material.
+Substantial AI contribution. AI systems contributed to source analysis, proof development, experimental execution and verification, and manuscript preparation and revision. The author remains responsible for understanding, verifying, and defending the claims, evidence, citations, and code, and for the integrity of the submitted work.
 
 ## Appendix A. Verifying the finite results
 
