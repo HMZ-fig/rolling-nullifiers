@@ -1,0 +1,131 @@
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[
+  font=\sffamily\fontsize{7.5}{8.8}\selectfont,
+  >=Stealth,
+  card/.style={
+    draw=#1, fill=#1!8, rounded corners=3pt, line width=0.8pt,
+    inner xsep=5.5pt, inner ysep=3pt, align=left
+  },
+  stage/.style={
+    card=#1, fill=white, rounded corners=2.5pt
+  },
+  observer/.style={
+    card=#1, dashed, text width=5.20cm, minimum width=5.60cm
+  },
+  title/.style={font=\sffamily\footnotesize\bfseries, text=csfNavy},
+  flow/.style={->, line width=0.8pt}
+]
+\def\topEdge{5.39}
+\def\bottomEdge{-0.19}
+\def\proofRow{4.16}
+\def\auditRow{1.92}
+\def\feedRow{0.43}
+
+\node[card=csfNavy, text width=3.42cm, minimum width=3.82cm,
+      minimum height=1.62cm, outer sep=0pt, anchor=north] (reg) at (1.91,\topEdge) {\textcolor{csfNavy}{\textbf{\footnotesize Registrar}}\\[2pt]
+  Merkle registry leaf\\
+  $\mathrm{Poseidon}(s,\rho,101)$
+};
+
+\node[card=csfTeal, text width=3.42cm, minimum width=3.82cm,
+      minimum height=2.22cm, outer sep=0pt, anchor=south] (wallet) at (1.91,\bottomEdge) {\textcolor{csfTeal!85!black}{\textbf{\footnotesize Wallet (offline)}}\\[2pt]
+  Fixes $(R,t,\sigma,\ell,\chi)$\\
+  $\tau_i = F_s(\sigma,\ell,L(t)_i)$\\
+  Groth16 proof $\pi$ of $R_{\rm auth}$\\[2pt]
+  \textbf{No relay history needed}
+};
+\draw[flow, csfNavy] (reg.south) --
+  node[right=1pt, text=csfNavy] {Merkle path} (wallet.north);
+
+\fill[rounded corners=4pt, csfNavyBg!60]
+  (5.88,\bottomEdge) rectangle (15.22,\topEdge);
+\def\portClearance{0.06}
+\def\walletPortClearance{0.18}
+\draw[rounded corners=4pt, csfNavy!65, line width=0.8pt]
+  (5.88,{\proofRow+\walletPortClearance}) -- (5.88,\topEdge) -- (15.22,\topEdge) --
+  (15.22,{\proofRow+\portClearance})
+  (15.22,{\proofRow-\portClearance}) -- (15.22,{\auditRow+\portClearance})
+  (15.22,{\auditRow-\portClearance}) -- (15.22,{\feedRow+\portClearance})
+  (15.22,{\feedRow-\portClearance}) -- (15.22,\bottomEdge) -- (5.88,\bottomEdge) --
+  (5.88,{\proofRow-\walletPortClearance});
+\node[title, anchor=base west, inner sep=0pt] at (6.12,5.08) {Serialized Admission Relay};
+\node[text=csfSlate, anchor=base east, inner sep=0pt]
+  at (14.96,5.08) {Signed $(R,t)$ in the abstract model};
+
+\node[stage=csfNavy, draw=csfNavy!75, text width=2.59cm, minimum height=1.48cm]
+  (ingress) at (7.81,\proofRow) {\textcolor{csfNavy}{\textbf{\footnotesize Ingress}}\\[2pt]
+  $\chi=H_{\rm msg}(M,n)$\\
+  $t=t_{\rm clock}\ge t_0$\\
+  Sign ticket $(j,B)$
+};
+
+\node[stage=csfTeal, text width=3.76cm, minimum height=1.48cm]
+  (verif) at (12.87,\proofRow) {\textcolor{csfTeal!85!black}{\textbf{\footnotesize Ordered Verifier}}\\[2pt]
+  $\mathrm{Eligible}(E,R,t)\land d\notin D$\\
+  $\mathrm{Verify}_{\rm vk}(x,\pi)$\\
+  $\{\tau_i\}_i\cap A_t=\varnothing$ \quad ($u>t-W$)
+};
+
+\node[stage=csfAmber, text width=8.44cm, minimum height=1.29cm]
+  (wal) at (10.54,\auditRow) {\textcolor{csfAmber!85!black}{\textbf{\footnotesize Write-Ahead Log \& Live Index $A_t$}}\\[2pt]
+  \textbf{Accept:} record row, insert $\boldsymbol{\tau}$ into $A_t$, enqueue $M$.\\
+  \textbf{Ordered reject:} record receipt, insert no rate keys.
+};
+
+\node[stage=csfSlate, text width=3.76cm, minimum height=0.68cm]
+  (outbox) at (12.87,\feedRow) {\textcolor{csfNavy}{\textbf{Accepted payload outbox}}};
+
+\draw[flow, csfNavy] (ingress.east) -- node[above=1pt] {$(j,B)$} (verif.west);
+\draw[flow, csfTeal!85!black] (verif.south) --
+  node[right=2pt] {decision} (verif.south |- wal.north);
+\draw[flow, csfAmber!90!black, dashed] (ingress.south |- wal.north) --
+  node[left=2pt] {$t_0,j_0$} (ingress.south);
+\draw[flow, csfSlate] (outbox.north |- wal.south) -- (outbox.north);
+
+\draw[flow, csfNavy, dashed] (reg.east) --
+  node[above=1pt] {root updates} (reg.east -| {5.88,0});
+\coordinate (walletTurn) at (4.47,\proofRow);
+\draw[flow, csfTeal] (wallet.east) -- (wallet.east -| walletTurn) --
+  node[right=4pt, inner sep=0pt, text=csfTeal!85!black] {$(M,n,B)$}
+  (walletTurn) -- (ingress.west);
+
+\node[observer=csfCrimson, minimum height=2.38cm, outer sep=0pt]
+  (active) at (19.65,\proofRow) {\textcolor{csfCrimson!90!black}{\textbf{\footnotesize Guarded Active View (Game 3)}}\\[3pt]
+  \textbf{Paired driver} checks both stores\\
+  and private descriptors\\[2pt]
+  Release selected replies, positions,\\
+  and honest bodies if the gate passes\\
+  \texttt{STOP} exposes only a marker
+};
+
+\node[observer=csfAmber, minimum height=1.22cm, outer sep=0pt]
+  (audit) at (19.65,\auditRow) {\textcolor{csfAmber!85!black}{\textbf{\footnotesize Audit Export (Game 2)}}\\[2pt]
+  Accepted rows $(j,t,d,\boldsymbol{\tau},M,H)$\\
+  Position-only gaps for rejections
+};
+
+\node[observer=csfSlate, minimum height=1.24cm, outer sep=0pt]
+  (feed) at (19.65,\feedRow) {\textcolor{csfNavy}{\textbf{\footnotesize Public Feed (Theorem~\ref{thm:passive-feed})}}\\[2pt]
+  $(\mathrm{ID},\,M,\,\text{bucket})$ in commit order\\
+  No tags or gaps
+};
+
+\draw[flow, csfCrimson!90!black, dashed] (verif.east) -- node[above=2pt, pos=.57, inner xsep=0pt, font=\sffamily\scriptsize] {game replay} (active.west);
+\draw[flow, csfAmber!90!black] (wal.east) -- node[above=2pt, pos=.57, inner xsep=0pt, font=\sffamily\scriptsize] {WAL export} (audit.west);
+\draw[flow, csfSlate] (outbox.east) -- node[above=1pt] {outbox} (feed.west);
+
+\end{tikzpicture}}
+\par\vspace{2pt}\nointerlineskip
+\caption{Precomputed admission and the three observer views. The signed root
+and tick belong to the abstract model. The staged harness signs root and scope
+with a registrar key and stages the tick and lane separately.
+In an audit row, $j$ is the order position, $t$ the admission tick,
+$d$ the prelude identifier, $\boldsymbol{\tau}$ the tags, $M$ the
+payload, and $H$ the SHA-256 digest of the signed packet. A feed row
+carries an opaque ID, the payload, and bucket $\lfloor t/W\rfloor$.
+Visible rejected tags can bridge windows (Proposition~\ref{prop:bridge}).
+The Game~3 driver can stop before exposing such a link.}
+\label{fig:architecture}
+\vspace{-5pt}
+\end{figure*}

@@ -1,0 +1,141 @@
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[
+  font=\sffamily\fontsize{7.5}{8.6}\selectfont,
+  >=Stealth,
+  panel/.style={rounded corners=4pt, draw=csfSlate!28, fill=csfSlateBg!40},
+  ptitle/.style={
+    font=\sffamily\small\bfseries, text=csfNavy, anchor=base west, inner sep=0pt
+  },
+  tick/.style={
+    circle, draw=csfNavy!70, fill=white, inner sep=0pt, minimum size=0.46cm,
+    font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy
+  },
+  badge/.style={
+    rounded corners=2pt, minimum height=0.35cm, inner xsep=4pt,
+    inner ysep=1pt, font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries
+  },
+  formula/.style={rounded corners=2.5pt, fill=white},
+  summary/.style={align=center, text=csfNavy, inner sep=0pt}
+]
+\def\panelTop{4.15}
+\def\panelBottom{-0.31}
+\def\headerBase{3.73}
+\def\formulaTop{0.92}
+\def\formulaBottom{-0.06}
+\def\formulaNote{0.59}
+\def\formulaBase{0.22}
+
+\begin{scope}
+  \draw[panel] (-0.25,\panelBottom) rectangle (7.25,\panelTop);
+  \node[ptitle] at (0.08,\headerBase) {(a) Random 0/1 coloring at one cut};
+
+  \node[text=csfSlate] at (1.80,3.29) {Left ($W$ ticks)};
+  \node[text=csfSlate] at (5.20,3.29) {Right ($W$ ticks)};
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy] at (3.50,3.29) {cut};
+  \draw[dashed, csfNavy!70, line width=0.85pt] (3.50,3.10) -- (3.50,2.48);
+
+  \node[tick] at (1.15,2.77) {$j$};
+  \node[tick, draw=csfTeal, fill=csfTealBg, text=csfTeal!85!black] (Ai) at (2.45,2.77) {$i$};
+  \node[tick, draw=csfTeal, fill=csfTealBg, text=csfTeal!85!black] (Bj) at (4.55,2.77) {$j$};
+  \node[tick] at (5.85,2.77) {$i$};
+
+  \draw[<->, csfCrimson, line width=0.95pt]
+    (Ai.south) .. controls (2.95,2.20) and (4.05,2.20) .. (Bj.south);
+  \node[text=csfCrimson, font=\sffamily\small\bfseries, inner sep=0pt]
+    at (2.02,2.42) {0};
+  \node[text=csfCrimson, font=\sffamily\small\bfseries, inner sep=0pt]
+    at (4.98,2.42) {1};
+  \node[badge, draw=csfCrimson!65, fill=csfCrimsonBg, text=csfCrimson]
+    at (3.50,1.93) {$\lambda \in A_i \cap B_j$ ($i>j \Rightarrow \text{gap}<W$)};
+
+  \node[badge, draw=csfNavy!60, fill=csfNavyBg, text=csfNavy, font=\sffamily\footnotesize\bfseries, minimum width=2.42cm]
+    at (1.21,1.35) {$E_i$: $A_i{\equiv}\mathbf{0},\ B_i{\equiv}\mathbf{1}$};
+  \node[badge, draw=csfCrimson!65, fill=csfCrimsonBg, text=csfCrimson]
+    at (3.50,1.35) {disjoint};
+  \node[badge, draw=csfNavy!60, fill=csfNavyBg, text=csfNavy, font=\sffamily\footnotesize\bfseries, minimum width=2.42cm]
+    at (5.79,1.35) {$E_j$: $A_j{\equiv}\mathbf{0},\ B_j{\equiv}\mathbf{1}$};
+
+  \draw[formula, draw=csfNavy!40] (-0.04,\formulaBottom) rectangle (7.04,\formulaTop);
+  \node[summary, anchor=base] at (3.50,\formulaNote)
+    {$\lambda$ cannot be both $0$ and $1$ $\Rightarrow$ $E_0,\dots,E_{W-1}$ disjoint};
+  \node[summary, anchor=base] at (3.50,\formulaBase)
+    {$\sum_i 2^{-d_i}\!\le\!1 \ \Rightarrow\ \textbf{Demand/cut:}\ \sum_i d_i\!\ge\!W(1{+}K)\!-\!2^K$};
+\end{scope}
+
+\begin{scope}[xshift=7.65cm]
+  \draw[panel] (-0.25,\panelBottom) rectangle (7.35,\panelTop);
+  \node[ptitle] at (0.08,\headerBase) {(b) Bounded reuse across all sliding cuts};
+
+  \def\firstCut{0.54}
+  \def\cutPitch{0.84}
+  \pgfmathsetmacro{\spanStart}{\firstCut+1.5*\cutPitch}
+  \pgfmathsetmacro{\spanEnd}{\firstCut+4.5*\cutPitch}
+  \coordinate (startTick) at (\spanStart,2.36);
+  \coordinate (endTick) at (\spanEnd,2.36);
+
+  \draw[->, csfSlate!80, line width=0.85pt] (0.04,2.36) -- (7.13,2.36);
+  \foreach \cut/\ink in {0/csfSlate!45,1/csfSlate!45,2/csfTeal,3/csfTeal,4/csfTeal,5/csfSlate!45,6/csfSlate!45,7/csfSlate!45} {
+    \draw[dashed, \ink, line width=0.85pt]
+      ({\firstCut+\cut*\cutPitch},1.95) -- ({\firstCut+\cut*\cutPitch},2.91);
+  }
+  \foreach \tickIndex in {0,...,8} {
+    \draw[csfSlate!85, line width=0.8pt]
+      ({\firstCut+(\tickIndex-0.5)*\cutPitch},2.30) --
+      ({\firstCut+(\tickIndex-0.5)*\cutPitch},2.42);
+  }
+
+  \draw[fill=csfTealBg, draw=csfTeal, line width=0.95pt, rounded corners=1.5pt]
+    (\spanStart,2.15) rectangle (\spanEnd,2.57);
+  \node[font=\sffamily\footnotesize\bfseries, text=csfTeal!85!black]
+    at ($(startTick)!0.5!(endTick)$) {label span $< W$};
+  \fill[csfTeal] (startTick) circle (1.8pt) (endTick) circle (1.8pt);
+
+  \draw[csfTeal, line width=0.8pt]
+    (\spanStart,2.98) -- (\spanStart,3.11) -- (\spanEnd,3.11) -- (\spanEnd,2.98);
+  \node[font=\sffamily\footnotesize\bfseries, text=csfTeal!85!black]
+    at ({(\spanStart+\spanEnd)/2},3.34) {at most $W{-}1$ cuts};
+  \node[text=csfSlate, anchor=east, inner sep=0pt] at (7.04,3.11) {$N{-}2W{+}1$ full cuts};
+
+  \draw[->, csfNavy!75, line width=0.7pt]
+    (\spanStart,1.74) -- (\spanStart,2.15);
+  \node[text=csfNavy] at (\spanStart,1.53) {tick $t$ ($\le K$ labels)};
+
+  \draw[formula, draw=csfTeal!50] (-0.04,\formulaBottom) rectangle (7.14,\formulaTop);
+  \node[summary, anchor=base] at (3.55,\formulaNote)
+    {$\le NK$ occurrences, each counted at its label's cuts};
+  \node[summary, anchor=base] at (3.55,\formulaBase)
+    {\textbf{Total supply across all cuts: } $\le (W{-}1)\,N K$};
+\end{scope}
+
+\begin{scope}[xshift=15.40cm]
+  \draw[panel, draw=csfNavy!40, fill=csfNavyBg!55]
+    (-0.25,\panelBottom) rectangle (5.25,\panelTop);
+  \node[ptitle] at (0.08,\headerBase) {(c) Across all full cuts};
+
+  \draw[formula, draw=csfNavy!50] (-0.04,2.72) rectangle (5.04,3.48);
+  \node[summary] at (2.50,3.10) {$(N{-}2W{+}1)\bigl(W(1{+}K)-2^K\bigr)$\\[1pt]
+    {\scriptsize\bfseries Demand lower bound}
+  };
+
+  \node[font=\sffamily\small, text=csfCrimson] at (2.50,2.42) {$\le$};
+  \draw[formula, draw=csfTeal!65] (-0.04,1.41) rectangle (5.04,2.17);
+  \node[summary, text=csfTeal!85!black] at (2.50,1.79) {$(W{-}1)\,N K$\\[1pt]
+    {\scriptsize\bfseries Supply upper bound}
+  };
+
+  \draw[->, csfNavy, line width=0.85pt]
+    (2.50,1.34) -- node[right=2pt, text=csfNavy] {$N \to \infty$} (2.50,0.99);
+  \draw[formula, fill=csfNavy, draw=csfNavy] (-0.04,\formulaBottom) rectangle (5.04,\formulaTop);
+  \node[summary, text=white, anchor=base] at (2.50,\formulaNote)
+    {Long-horizon lower bound};
+  \node[summary, text=white, anchor=base, font=\sffamily\footnotesize]
+    at (2.50,\formulaBase) {$2^K \ge W + K$};
+\end{scope}
+
+\end{tikzpicture}}
+\par\vspace{2pt}\nointerlineskip
+\caption{The all-cuts count in Theorem~\ref{thm:cover}. \textbf{(a)}~Give labels independent fair bits. For $i>j$, a shared label $\lambda\in A_i\cap B_j$ would need opposite bits for $E_i$ and $E_j$ to both occur. The events are therefore disjoint, giving $\sum_i d_i\ge W(1+K)-2^K$. \textbf{(b)}~Each occurrence is counted at the cuts its label spans. The label's first and last ticks are less than $W$ apart, so it spans at most $W-1$ cuts. \textbf{(c)}~Summing over all $N-2W+1$ full cuts and taking the long-horizon limit gives $2^K\ge W+K$.}
+\label{fig:all-cuts-proof}
+\vspace{-5pt}
+\end{figure*}

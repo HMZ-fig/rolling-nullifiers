@@ -1,0 +1,227 @@
+%%
+%% It may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%    http://www.latex-project.org/lppl.txt
+%% Modified from dblfloatfix v1.0a (2012/12/31), available at
+%% https://ctan.org/pkg/dblfloatfix under the license stated above.
+%% This edition requires a LaTeX kernel with fixltx2e already integrated.
+\NeedsTeXFormat{LaTeX2e}[2015/01/01]
+\ProvidesPackage{rolling-floats}[2026/12/03 Bottom placement for two-column floats]
+\newcommand*{\DBLFIXerrormessage}[1]{%
+  \PackageError{rolling-floats}{%
+  Don't use the #1 package!^^J%
+  Didn't you read the instructions in rolling-floats.sty?!^^J%
+  You're in big trouble now...^^J%
+  Quit immediately (type `X') and correct the mistake}%
+  {Type `X' dammit!}%
+}
+\AtBeginDocument{%
+  \@ifpackageloaded{stfloats}{\DBLFIXerrormessage{stfloats}}{}%
+  \@ifpackageloaded{fix2col}{\DBLFIXerrormessage{fix2col}}{}%
+  \@ifpackageloaded{subfigure}{%
+    \typeout{Redefining \string\end@dblfloat\ for use with subfigure}%
+    \def\end@dblfloat{%
+      \if@twocolumn
+        \@listsubcaptions{\@captype}%
+        \@endfloatbox
+        \ifnum\@floatpenalty <\z@
+          \@largefloatcheck
+          \global\dp\@currbox1sp%
+          \expandafter\@gobble\subfig@end@float
+        \fi
+      \else
+        \end@float
+      \fi}%
+  }{}%
+}
+\def\@dblbotlist{}
+\newcount\@dblbotnum
+\newcounter{dblbotnumber}
+\setcounter{dblbotnumber}{2}
+\def\@dbflt#1{\@ifnextchar[{\@xdblfloat{#1}}{\@xdblfloat{#1}[tbp]}}
+
+\def \@dblfloatplacement {%
+  \global \@dbltopnum \c@dbltopnumber
+  \global \@dblbotnum \c@dblbotnumber
+  \global \@dbltoproom \dbltopfraction\@colht
+  \@textmin \@colht
+  \advance \@textmin -\@dbltoproom
+  \@fpmin \dblfloatpagefraction\textheight
+  \@fptop \@dblfptop
+  \@fpsep \@dblfpsep
+  \@fpbot \@dblfpbot
+  \def\f@depth{1sp}%
+}
+
+\def\@addtodblcol{%
+  \begingroup
+  \@insertfalse
+  \@setfloattypecounts
+  \@getfpsbit \tw@
+  \ifodd\@tempcnta
+    \@flsetnum \@dbltopnum
+    \ifnum \@dbltopnum>\z@
+      \@tempswafalse
+      \ifdim \@dbltoproom>\ht\@currbox
+        \@tempswatrue
+      \else
+        \ifnum \@fpstype<\sixt@@n
+          \advance \@dbltoproom \@textmin
+          \ifdim \@dbltoproom>\ht\@currbox
+            \@tempswatrue
+          \fi
+          \advance \@dbltoproom -\@textmin
+        \fi
+      \fi
+      \if@tempswa
+        \@bitor \@currtype \@deferlist
+        \@testwrongwidth\@currbox
+        \if@test
+        \else
+          \@bitor \@currtype \@dblbotlist
+          \if@test
+          \else
+            \@tempdima -\ht\@currbox
+            \advance\@tempdima
+            -\ifx \@dbltoplist\@empty \dbltextfloatsep
+            \else \dblfloatsep
+            \fi
+            \global \advance \@dbltoproom \@tempdima
+            \global \advance \@colht \@tempdima
+            \global \advance \@dbltopnum \m@ne
+            \@cons \@dbltoplist \@currbox
+            \@inserttrue
+          \fi
+        \fi
+      \fi
+    \fi
+  \fi
+  \if@insert
+  \else
+    \@getfpsbit 4\relax
+      \ifodd\@tempcnta
+        \@flsetnum \@dblbotnum
+        \ifnum \@dblbotnum>\z@
+          \@tempswafalse
+          \ifdim \@dbltoproom>\ht\@currbox
+            \@tempswatrue
+          \else
+            \ifnum \@fpstype<\sixt@@n
+              \advance \@dbltoproom \@textmin
+              \ifdim \@dbltoproom>\ht\@currbox
+                \@tempswatrue
+              \fi
+              \advance \@dbltoproom -\@textmin
+            \fi
+          \fi
+          \if@tempswa
+            \@bitor \@currtype \@deferlist
+            \@testwrongwidth\@currbox
+            \if@test
+            \else
+              \@tempdima -\ht\@currbox
+              \advance\@tempdima
+              -\ifx \@dblbotlist\@empty \dbltextfloatsep
+              \else \dblfloatsep
+              \fi
+              \global \advance \@dbltoproom \@tempdima
+              \global \advance \@colht \@tempdima
+              \global \advance \@dblbotnum \m@ne
+              \@cons \@dblbotlist \@currbox
+              \@inserttrue
+            \fi
+          \fi
+        \fi
+      \fi
+    \fi
+      \if@insert
+      \else
+        \@cons\@deferlist\@currbox
+      \fi
+  \endgroup
+}
+
+\def\@combinedblfloats{%
+    \ifx \@dbltoplist\@empty \else \@cdblflt \fi
+    \ifx \@dblbotlist\@empty \else \@cdblflb \fi
+}
+
+\def\@cdblflt{%
+    \setbox\@tempboxa \vbox{}%
+    \let \@elt \@comdblflelt
+    \@dbltoplist
+    \let \@elt \relax
+    \xdef \@freelist {\@freelist\@dbltoplist}%
+    \global\let \@dbltoplist \@empty
+    \setbox\@outputbox \vbox%
+      {%
+       \unvbox\@tempboxa\vskip-\dblfloatsep
+       \ifnum \@dbltopnum>\m@ne
+         \dblfigrule
+       \fi
+       \vskip \dbltextfloatsep
+       \unvbox \@outputbox
+       }%
+}
+
+\def\@cdblflb{%
+    \setbox\@tempboxa \vbox{}%
+    \let \@elt \@comdblflelt
+    \@dblbotlist
+    \let \@elt \relax
+    \xdef \@freelist {\@freelist\@dblbotlist}%
+    \global\let \@dblbotlist \@empty%
+    \setbox\@outputbox \vbox%
+      {%
+       \unvbox\@outputbox
+       \vskip \dbltextfloatsep
+       \ifnum \@dblbotnum>\m@ne
+         \dblfigrule
+       \fi
+       \unvbox\@tempboxa
+       \vskip -\dblfloatsep
+       }%
+}
+
+\def \@doclearpage {%
+  \ifvoid\footins
+    \setbox\@tempboxa\vsplit\@cclv to\z@ \unvbox\@tempboxa
+    \setbox\@tempboxa\box\@cclv
+    \xdef\@deferlist{\@toplist\@botlist\@deferlist}%
+    \global \let \@toplist \@empty
+    \global \let \@botlist \@empty
+    \global \@colroom \@colht
+    \ifx \@currlist\@empty
+    \else
+      \@latexerr{Float(s) lost}\@ehb
+      \global \let \@currlist \@empty
+    \fi
+    \@makefcolumn\@deferlist
+    \@whilesw\if@fcolmade \fi{\@opcol\@makefcolumn\@deferlist}%
+    \if@twocolumn
+      \if@firstcolumn
+        \xdef\@deferlist{\@dbltoplist\@dblbotlist\@deferlist}%
+        \global \let \@dbltoplist \@empty
+        \global \let \@dblbotlist \@empty
+        \global \@colht \textheight
+        \begingroup
+          \@dblfloatplacement
+          \@makefcolumn\@deferlist
+          \@whilesw\if@fcolmade \fi{\@outputpage
+                                    \@makefcolumn\@deferlist}%
+        \endgroup
+      \else
+        \vbox{}\clearpage
+      \fi
+    \fi
+    \ifx\@deferlist\@empty \else\clearpage \fi
+  \else
+    \setbox\@cclv\vbox{\box\@cclv\vfil}%
+    \@makecol\@opcol
+    \clearpage
+  \fi
+}
+
+\endinput

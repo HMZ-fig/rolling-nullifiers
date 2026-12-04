@@ -1,0 +1,129 @@
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  >=Stealth,
+  panel/.style={draw=csfSlate!28, fill=csfSlateBg!40, rounded corners=4pt},
+  heading/.style={anchor=base west, inner sep=0pt, text=csfNavy, font=\sffamily\small\bfseries},
+  axis/.style={draw=csfSlate, line width=.55pt},
+  grid/.style={draw=csfSlate!19, line width=.42pt},
+  tick/.style={text=csfSlate!95!black, inner sep=2pt, font=\sffamily\fontsize{7.4}{8.6}\selectfont},
+  key/.style={anchor=west, inner sep=0pt, text=csfNavy},
+  dyadic/.style={draw=csfNavy, line width=1.45pt},
+  cuts/.style={draw=csfTeal, line width=.8pt, dash pattern=on 2pt off 1.45pt},
+  single/.style={draw=csfSlate, line width=.85pt, dash pattern=on 3pt off 1.5pt on .65pt off 1.5pt},
+  sliding/.style={draw=csfCrimson, line width=.9pt, densely dotted},
+  certificate/.style={draw=csfAmber, line width=1.05pt},
+  observed/.style={circle, fill=csfNavy, draw=white, line width=.65pt, inner sep=0pt, minimum size=5.2pt},
+  upper point/.style={circle, fill=csfNavy, inner sep=0pt, minimum size=2.6pt},
+  lower point/.style={circle, draw=csfTeal, fill=white, line width=.75pt, inner sep=0pt, minimum size=5.6pt}
+]
+\begin{scope}[x=.60cm,y=.155cm]
+  \draw[panel] (-1.42,-10.85) rectangle (16.05,25.3);
+  \node[heading] at (-.94,22.75) {(a) Wide-horizon scaling};
+  \node[tick, anchor=south west, inner sep=0pt] at (0,20.65) {Labels per tick $K$};
+  \foreach \k in {1,5,10,15,20} {
+    \draw[grid] (0,\k) -- (15,\k);
+    \node[tick, anchor=east] at (-.13,\k) {\k};
+  }
+  \foreach \x/\w in {0/2,1/4,3/16,5/64,7/256,9/{1,024},11/{4,096},15/{65,536}} {
+    \draw[grid] (\x,1) -- (\x,20);
+    \draw[axis] (\x,1) -- (\x,.29);
+    \node[tick, anchor=north] at (\x,.33) {\w};
+  }
+  \draw[axis] (0,20) -- (0,.7) -- (15.23,.7);
+  \node[tick] at (7.5,-2.75) {Window width $W$ (log scale, base 2)};
+
+  \draw[dyadic] plot coordinates {
+    (0.00000000,2) (0.58496250,2) (0.58496250,3) (1.32192809,3) (1.32192809,4) (2.16992500,4)
+    (2.16992500,5) (3.08746284,5) (3.08746284,6) (4.04439412,6) (4.04439412,7) (5.02236781,7)
+    (5.02236781,8) (6.01122726,8) (6.01122726,9) (7.00562455,9) (7.00562455,10) (8.00281502,10)
+    (8.00281502,11) (9.00140819,11) (9.00140819,12) (10.00070427,12) (10.00070427,13)
+    (11.00035218,13) (11.00035218,14) (12.00017610,14) (12.00017610,15) (13.00008805,15)
+    (13.00008805,16) (14.00004403,16) (14.00004403,17) (15.00000000,17)
+  };
+  \draw[cuts] plot coordinates {
+    (1.32192809,3) (1.58496250,3) (1.58496250,4) (2.70043972,4)
+    (2.70043972,5) (3.80735492,5) (3.80735492,6) (4.88264305,6) (4.88264305,7) (5.93073734,7)
+    (5.93073734,8) (6.96000193,8) (6.96000193,9) (7.97727992,9) (7.97727992,10) (8.98726401,10)
+    (8.98726401,11) (9.99293834,11) (9.99293834,12) (10.99612036,12) (10.99612036,13)
+    (11.99788513,13) (11.99788513,14) (12.99885483,14) (12.99885483,15) (13.99938348,15)
+    (13.99938348,16) (14.99966976,16) (14.99966976,17) (15.00000000,17)
+  };
+  \draw[single] plot coordinates {
+    (0.00000000,1) (0.58496250,1) (0.58496250,2) (1.80735492,2) (1.80735492,3) (3.39231742,3)
+    (3.39231742,4) (5.14974712,4) (5.14974712,5) (6.98299357,5) (6.98299357,6) (8.85330956,6)
+    (8.85330956,7) (10.74525414,7) (10.74525414,8) (12.65183653,8) (12.65183653,9) (14.56929195,9)
+    (14.56929195,10) (15.00000000,10)
+  };
+  \draw[sliding, ->] plot coordinates {
+    (0.00000000,2) (0.58496250,3) (1.00000000,4) (1.32192809,5) (1.58496250,6) (1.80735492,7)
+    (2.00000000,8) (2.16992500,9) (2.32192809,10) (2.45943162,11) (2.58496250,12) (2.70043972,13)
+    (2.80735492,14) (2.90689060,15) (3.00000000,16) (3.08746284,17) (3.16992500,18) (3.24792751,19)
+    (3.32192809,20)
+  };
+
+  \node[observed] at (5,7) {};
+  \node[tick, text=csfNavy, anchor=south east] at (4.93,7.58) {$(64,7)$};
+  \fill[csfSlate] (5,4) circle (1.45pt);
+  \node[tick, anchor=north west] at (5.05,3.98) {$K=4$};
+  \node[observed] at (15,17) {};
+  \node[tick, text=csfNavy, anchor=south east] at (15,17.48) {$(65{,}536,17)$};
+
+  \draw[dyadic] (0,-5.0) -- (.82,-5.0);
+  \draw[cuts] (0,-7.28) -- (.82,-7.28);
+  \draw[single] (7.22,-5.0) -- (8.04,-5.0);
+  \draw[sliding] (7.22,-7.28) -- (8.04,-7.28);
+  \node[key] at (1.06,-5.0) {Direct Dyadic upper bound};
+  \node[key] at (1.06,-7.28) {All cuts (navy at $W=2$--$4$)};
+  \node[key] at (8.28,-5.0) {Single-cut biclique bound};
+  \node[key] at (8.28,-7.28) {Explicit sliding ($K=W$)};
+\end{scope}
+
+\begin{scope}[xshift=10.35cm, x=.48cm, y=1.01cm]
+  \draw[panel] (-1.08,-1.666) rectangle (14.70,3.883);
+  \node[heading] at (-.22,3.491) {(b) Exact finite-width zoom};
+  \node[tick, anchor=south west, inner sep=0pt] at (0,3.16) {Labels per tick $K$};
+  \foreach \k [evaluate=\k as \y using int(\k-2)] in {2,3,4,5} {
+    \draw[grid] (0,\y) -- (14,\y);
+    \node[tick, anchor=east] at (-.43,\y) {\k};
+  }
+  \foreach \w [evaluate=\w as \x using int(\w-2)] in {2,...,16} {
+    \draw[axis] (\x,-.145) -- (\x,-.215);
+    \node[tick, anchor=north] at (\x,-.215) {\w};
+  }
+  \draw[axis] (-.32,3) -- (-.32,-.145) -- (14.22,-.145);
+  \node[tick] at (7,-.64) {Window width $W$};
+
+  \foreach \w/\up/\lo [evaluate=\w as \x using int(\w-2)] in {
+    2/2/2, 3/3/3, 4/3/3, 5/4/3, 6/4/4, 7/4/4, 8/4/4, 9/5/4, 10/5/4,
+    11/5/4, 12/5/4, 13/5/5, 14/5/5, 15/5/5, 16/5/5
+  } {
+    \ifnum\up>\lo
+      \draw[certificate] (\x,\lo-2) -- (\x,\up-2);
+      \draw[certificate, fill=csfAmberBg] (\x,\up-2) circle (3.7pt);
+    \fi
+    \node[lower point] at (\x,\lo-2) {};
+    \node[upper point] at (\x,\up-2) {};
+  }
+
+  \begin{scope}[yshift=-4.8pt]
+    \node[upper point] at (.3,-.94) {};
+    \node[key] at (.70,-.94) {Long-horizon minimum};
+    \node[lower point] at (9.13,-.94) {};
+    \node[key] at (9.65,-.94) {Theorem~\ref{thm:cover}};
+    \draw[certificate] (.3,-1.18) -- (.3,-1.36);
+    \node[key] at (.70,-1.27) {One-label gap closed in Section~\ref{sec:dyadic}};
+  \end{scope}
+\end{scope}
+\end{tikzpicture}}
+\par\vspace{3pt}\nointerlineskip
+\caption{Labels per tick for exact rolling schedules. \textbf{(a)}~The all-cuts lower
+bound equals Direct Dyadic when $W>2^m-m$ for $m=\lceil\log_2 W\rceil$,
+including every power of two. The gap is one label elsewhere. Navy points mark the
+evaluated widths. The single-cut bound is from
+Dam\'asdi et al.~\cite[Thm.~1]{damasdi}. \textbf{(b)}~The frontier certificate at
+$W=5$ and the integer certificates at $W=9,10,11,12$ close the five one-label gaps
+for arbitrarily long horizons.}
+\label{fig:bound-gap}
+\end{figure*}

@@ -1,0 +1,62 @@
+Rolling Nullifiers -- standalone manuscript build
+
+Use an initialized MiKTeX or TeX Live installation. The IEEEtran class,
+the float adapter, and the pdfTeX font map for this manuscript are bundled.
+Install the standard amsmath, amssymb, amsthm, array, booktabs, dcolumn,
+xcolor, TikZ/PGF, lineno, hyperref, amsfonts, and PSNFSS packages. The
+included map uses Computer Modern, AMS symbols, and the URW Type 1
+Times, Helvetica, and Courier fonts. Install those fonts and the default
+maps for your other TeX engines. The references are included as TeX.
+
+Canonical pdfLaTeX build
+-----------------------
+The canonical build uses 64-bit Windows MiKTeX 25.12
+(MiKTeX-pdfTeX 4.23 / pdfTeX 1.40.28), LaTeX2e 2025-11-01,
+PGF 3.1.11a, lineno 5.9, and hyperref 7.01o. Enable the standard
+U.S. English hyphenation patterns from hyphen.tex in language zero,
+with left and right minima 2 and 3. Initialize the pdflatex format
+before the build. The source supplies its own hyphenation exceptions
+and loads rolling-fonts.map instead of the generated pdftex.map.
+
+PDFLATEX-INPUTS-SHA256.txt identifies the canonical engine, format,
+hyphenation inputs, runtime packages, font encodings, metrics, virtual
+fonts, and font programs by file name and SHA-256. Locate the files
+with kpsewhich NAME and the engine binary on PATH. For the format, use
+kpsewhich -format=fmt -engine=pdftex pdflatex.fmt. Matching format and
+package inputs matters for exact line breaks and PDF bytes. The
+generated format hash is a reference for this build; the output PDF
+hash is the definitive check after regenerating a format.
+
+Copy this entire directory into an empty build directory, keeping the
+relative directory structure. Run the following three passes there.
+
+    pdflatex rolling-csf.tex
+    pdflatex rolling-csf.tex
+    pdflatex rolling-csf.tex
+
+In a source-only technical package, inspect the final log and build again
+in a separate empty directory with the same engine and inputs. Compare the
+two PDF hashes. For a complete PDF release also compare rolling-csf.pdf
+against its entry in SUBMISSION-SHA256SUMS.txt. Adding -recorder records
+the resolved paths in rolling-csf.fls without changing the PDF.
+
+Other engines
+-------------
+For portability, repeat the same three passes in separate clean
+directories with xelatex and lualatex. Ensure English is enabled in
+the distribution's language.dat.lua and rebuild the LuaLaTeX format
+if needed. The final logs should have no LaTeX warnings or overfull or
+underfull boxes. Byte identity is checked on the canonical pdfLaTeX build.
+
+On TeX Live, ensure that kpsewhich resolves ptmr7t.tfm, utmr8a.pfb and
+msam10.pfb. The included map uses the legacy URW Type 1 file names.
+Install the matching Type 1 fonts before building. If the default map
+lacks these entries, use a fresh writable TEXMFVAR for the build and
+copy rolling-fonts.map to TEXMFVAR/fonts/map/pdftex/pdftex.map. Ensure
+the driver configuration loads pdftex.map. To select the map explicitly
+for XeTeX, run the normal XeLaTeX passes with -no-pdf, then run:
+
+    xdvipdfmx -f rolling-fonts.map -o rolling-csf.pdf rolling-csf.xdv
+
+The local map also gives LuaLaTeX the AMS symbol and legacy Type 1 entries.
+Run these steps in each clean build directory.

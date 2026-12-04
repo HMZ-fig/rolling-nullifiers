@@ -1,0 +1,1290 @@
+\section{Verifying the finite results}
+\label{app:covers}
+
+The support of a label is the set of ticks carrying it, and every length-\(W\) interval
+contains an edge between its endpoints. Certificates exploit that edge to reduce the
+search to one support per interval start: for \(N\ge W\), pick one support per start
+\(i\) to cover the edge between \(i\) and \(i+W-1\), and merge every other
+support---each fitting inside some length-\(W\) interval starting in \([0,N-W]\)---into
+that interval's chosen support. Taking the union preserves edge coverage while charging
+each vertex once per interval, keeping load within the original bound. Each normalized
+support consists of its two endpoints together with an arbitrary subset of its interior,
+yielding \(2^{W-2}(N-W+1)\) candidates across all starts; at \(W=4\), for instance,
+merging \(\{1,2\}\) into the chosen support \(\{0,3\}\) at start \(0\) produces
+\(\{0,1,2,3\}\), covering both original edges within that window.
+
+\textbf{Frontier and primal checks.} Because a tick can belong only to supports starting
+at or before it, once the frontier processes the support beginning at that tick, it can
+verify every outgoing edge and discard the tick's remaining budget, since later choices
+cannot cover any edge missed there.
+
+Starting with the two mandatory endpoint appearances per start, the frontier enumerates
+interior subsets and prunes choices that exceed remaining loads. After checking outgoing
+edges at the current start, the remaining loads and covered-edge mask determine whether
+the partial cover can still be extended, and after the final start the checker verifies
+all remaining edges against the chosen supports, certifying infeasibility whenever the
+frontier becomes empty.
+
+At \(W=5,6,7,8\), the checker reaches an empty frontier at load two for \(N=W+3\) and at
+load three for \(N=W+7\), while saved witnesses at the preceding horizons confirm that
+both thresholds are tight.
+
+\begin{samepage}
+\textbf{Uniform certificates.} A distance weight prices edges uniformly regardless of
+position: assign each distance \(d\) a nonnegative integer weight \(w_d\), choose
+\(m>0\), and verify \(\sum_{i<j,\ i,j\in S}w_{j-i}\le m|S|\) for every subset \(S\) of a
+length-\(W\) interval.\par
+\end{samepage}
+\begin{samepage}
+\noindent Nonnegative weights force any valid cover to pay at least the
+total edge weight, while at load four the support budgets charge each vertex at most
+four times; counting \(N-d\) edges at distance \(d\) yields
+\[
+   N\left(\sum_{d=1}^{W-1}w_d-4m\right)
+   \le \sum_{d=1}^{W-1}d w_d,
+\]
+with all weights omitted from the table equal to zero.\par
+\end{samepage}
+
+\begin{table}[!b]
+\centering
+\caption{Uniform integer certificates. The budget for a support
+\(S\) is \(m|S|\). Load four is impossible beyond the listed ceiling.}
+\label{tab:uniform}
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.09}
+\begin{tabular}{@{}rr>{\raggedright\arraybackslash}p{.58\columnwidth}r@{}}
+\toprule
+\textbf{\(W\)} & \textbf{\(m\)} & \textbf{Distance weights} & \shortstack[r]{\textbf{Upper bound}\\\textbf{on \(N\) at load 4}} \tabularnewline
+\midrule
+9 & 8 & \(4\mapsto4,\ 5\mapsto4,\ 6\mapsto2,\ 7\mapsto7,\ 8\mapsto16\) & 225 \tabularnewline
+10 & 4 & \(4\mapsto2,\ 6\mapsto3,\ 8\mapsto4,\ 9\mapsto8\) & 130 \tabularnewline
+11 & 4 & \(5\mapsto2,\ 6\mapsto2,\ 7\mapsto1,\ 9\mapsto4,\ 10\mapsto8\) & 145 \tabularnewline
+12 & 2 & \(6\mapsto2,\ 9\mapsto2,\ 10\mapsto1,\ 11\mapsto4\) & 84 \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Supplementary finite bounds.} To capture finite-horizon boundary effects, a
+certificate can price individual edges and vertices.
+
+\begin{samepage}
+\noindent Assign each edge \(e\) a nonnegative integer value \(a_e\), each vertex \(v\) a
+nonnegative integer price \(l_v\), and each start \(i\) a signed integer credit \(c_i\).
+The certificate checks that
+\[
+\begin{gathered}
+\sum_{e\subseteq S}a_e\le\sum_{v\in S}l_v+c_i\quad(S\text{ normalized at }i),\\
+\sum_e a_e>K\sum_v l_v+\sum_i c_i.
+\end{gathered}
+\]
+\par
+\end{samepage}
+Choosing one support per start charges each signed credit once, while load \(K\) charges
+each nonnegative vertex price at most \(K\) times, so the first inequality caps total
+covered edge value at \(K\sum_v l_v+\sum_i c_i\) and the second makes total required
+edge value strictly greater, proving infeasibility. Table~\ref{tab:duals} lists
+artifact-verified bounds whose coefficients appear in the supplement, whereas the
+long-horizon bounds follow from Table~\ref{tab:uniform} and the frontier checks above (Figure~\ref{fig:bound-gap}(b)).
+
+\begin{table}[!tb]
+\centering
+\caption{Supplementary finite bounds. The certificate gap is total
+edge value minus the maximum support budget at the given load.}
+\label{tab:duals}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{.96\columnwidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+\textbf{\(W\)} & \textbf{\(N\)} & \textbf{Load} & \textbf{Supports} & \textbf{Gap} \tabularnewline
+\midrule
+9 & 56 & 4 & 6,144 & 319,054 \tabularnewline
+9 & 72 & 4 & 8,192 & 42,424,039 \tabularnewline
+\addlinespace[2pt]
+10 & 41 & 4 & 8,192 & 10,353,096 \tabularnewline
+10 & 47 & 4 & 9,728 & 66,915,169 \tabularnewline
+10 & 60 & 4 & 13,056 & 139,701,467 \tabularnewline
+\addlinespace[2pt]
+11 & 48 & 4 & 19,456 & 161,116,443 \tabularnewline
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{samepage}
+To reproduce Tables~\ref{tab:uniform}--\ref{tab:duals} alongside the primal and frontier
+cases, execute the exact-integer checker inside the supplement's
+\texttt{theory-and-paper} directory, which enumerates normalized supports and checks
+unique edge keys:
+
+{\footnotesize
+\begin{verbatim}
+python -B verify_covers_standalone.py
+\end{verbatim}
+}
+\end{samepage}
+
+Uniform certificates can also be checked directly from the printed table by enumerating
+subsets of \(\{0,\ldots,W-1\}\), comparing each weighted pair sum against \(m|S|\), and
+dividing \(\sum_d d w_d\) by \(\sum_d w_d-4m>0\) using integer division to recover the
+horizon ceilings.
+
+\begin{samepage}
+\section{Detailed Security Experiments}
+\label{app:games}
+
+\subsection{Game 1: semantic soundness and extracted explanations}
+\label{app:registry-details}
+
+Game~1 runs with an honestly generated, authenticated CRS for the fixed relation.
+The trusted registrar handles enrollments and authorized controls rotate roots.
+The relay serializes controls and decisions under concurrent submissions.\par
+\end{samepage}
+The fixed proof supply gives the adversary genuine \((x,\pi)\) pairs before or during
+execution, using satisfying witnesses under this CRS and optionally adapting to the
+transcript. The adversary submits arbitrary bytes over unsigned ingress. The
+single-statement reduction requires a supplier it can emulate efficiently under the
+challenger's CRS, including its witnesses, proof-generation randomness, and any state
+shared with the adversary. It samples the joint state and randomness as in the real
+run. It guesses a verification index uniformly from \(1,\ldots,N\), then outputs
+that call's statement and proof if reached. If a false vector verifies, it wins with probability
+at least \(1/N\). For an external supply, Section~\ref{sec:soundness} assumes run-wide
+auxiliary-proof soundness directly.
+
+The quota holds for every choice of satisfying explanations. At \(q=2\), three
+explanations within a window put two requests on one lane, so the later request
+collides with the earlier accept's tag. A free lane admits an otherwise valid request
+unless it hits an incidental collision.
+
+\textbf{Online extracted explanations.} For every efficient adversary and specified
+proof supply, assume an efficient straight-line extractor runs alongside a single
+execution under the real CRS without rewinding either the adversary or the supplier.
+Sharing the adversary's randomness, input proofs, and ordered relay transcript from
+Game~1 without altering that transcript, the extractor supplies a satisfying witness
+for the exact canonical vector \(x\) at each fresh acceptance for which the analysis
+lacks one, except with run-wide probability \(\varepsilon_{\rm ext}\). It uses whatever
+auxiliary information its model provides---such as algebraic representations of
+adversarial proof elements in the algebraic group model, whose assumption must also
+cover any source elements introduced by the proof supply.
+
+A certified proof supply privately gives the analysis a satisfying witness for each
+supplied vector. The analysis may cache supplied or extracted witnesses. A cache hit
+requires equality of the full canonical vector \(x\) and supplies an explanation
+even when the submitted proof bytes differ.
+
+\begin{samepage}
+\noindent When the analysis lacks a witness, as with a forwarded external proof for
+an uncached vector, the extractor uses the received vector and proof, the execution
+transcript, and any auxiliary data available under the extraction model for that
+supply.\par
+\end{samepage}
+
+The registrar stores an opening for each occupied slot and reserves separate leaf values
+for vacancies, setting revoked leaves to zero in the fixture. While Merkle path binding
+authenticates the leaf at the accepted root, that leaf could still be a vacancy; we
+separately assume that an efficient algorithm given the public and auxiliary information
+available to the adversary and extractor finds an opening of any reserved value as
+\(\mathrm{Poseidon}(s,\rho,101)\) with probability at most \(\varepsilon_{\rm vac}\)
+over the run. Absent extraction, binding, or vacancy-opening failures, a supplied,
+cached, or extracted witness for \(x\) opens an occupied slot at the eligible root
+and agrees with its recorded opening. The run-wide error is at most
+\(\varepsilon_{\rm ext}+\varepsilon_{\rm bind}+\varepsilon_{\rm vac}\).
+A root excluding a record admits explanations only from the remaining occupied slots.
+Although simulation-extractable Groth16 variants model proof supply from a simulator
+\cite{bowe-gabizon}, Game~1 supplies genuine proofs and our privacy hybrids invoke the
+simulator without calling the extractor; the primary admission guarantee remains the
+semantic quota under auxiliary-proof soundness, as development-key runs test only the
+admission transition and offer no evidence for online extraction.
+
+\subsection{Games 2 and 3: observers, leakage and simulation}
+\label{app:privacy-details}
+
+A rejection can alter observer knowledge without modifying quota state. After an
+accept at \(u\), a same-lane attempt at \(u<b<u+W\) is rejected, and a retry at
+\(u+W\) can be accepted. On every exact schedule whose horizon contains these ticks,
+the published middle tags link the two accepts even though their own tags are disjoint
+(Proposition~\ref{prop:bridge}). The guarantee therefore depends on which attempts
+are visible and which equalities the transcript exposes.
+
+\textbf{Interface.} Both games expose public control and the fields specified below,
+with the registrar trusted to hold protected seeds. Each handle receives a fixed role
+plus an independently sampled seed and salt at enrollment, retaining its seed across
+root rotations; \texttt{Enroll} publishes enrollment events, immutable leaf slots, and
+named roots while delivering openings privately, whereas \texttt{Corrupt} reveals
+genuine openings and paths solely for open credentials, leaving protected openings,
+private relay state, internal receipts, and external protected proof supplies hidden
+from the observer.
+
+Public setup comprises the policy, scope and configured clock, roster and
+enrollment events with immutable slots, named snapshots and epochs, public CRS
+and registry and order verification keys, pinned initial root and configuration
+digest, and signed announcements of the rendered roots. The released controls
+give the eligibility changes made by rotation. In Game~3 the driver holds two
+stores and selects one for output. The stores share the bearer, policy, scope,
+clock inputs, and version snapshots. Each store independently samples an authenticated
+Groth16 setup and registry and order signing keys. Each enrollment samples an
+independent seed and salt in each store. A version root is the canonical Merkle
+root of its snapshot, using the retained leaf of each occupied handle and zero
+for a vacancy. Repeated root bytes are allowed. A snapshot declaration publishes
+a root but changes eligibility only through an authenticated control. The
+driver signs the registry announcements for each store and releases the selected
+ones. An open-path query returns the selected opening and path at the named
+snapshot if the handle occupies its slot there.
+
+Each store pins its own verification key, initial root, and configuration
+digest. It starts with empty admission history, next position zero, initial
+tick bound zero, and no grace. It owns its eligibility, clock bound, live tags,
+accepted prelude IDs, receipts, pending accepts, and honest-body table. The
+driver owns the shared roster, the two descriptor class maps, and the
+counterfactual output. During simulation it retains the proof trapdoors. A
+substituted protected leaf retains its slot and persists across compatible
+versions. The driver recomputes roots, announcements, and open paths from those
+leaves. Game~2 uses the same setup law for one store per execution.
+
+\begin{samepage}
+\textbf{Game~2 (accepted only).} Before setup, the adversary fixes the common
+version snapshots, the public plan in Section~\ref{sec:privacy}, and both
+protected accept assignments. The ordered plan lists each control's target
+version, signed tick, optional grace endpoint, attempted position, and
+required outcome. It lists each gap's position and tick and each accept's
+position and public descriptor. Check the assignments against the named
+snapshots and lane ranges. Eligibility is a check on the rendered bytes
+at the planned tick.\par
+\end{samepage}
+
+In each replay, resolve control roots locally and sign the canonical
+control with the store's pinned configuration digest and order key. Run
+the authenticated \hyperlink{fresh-root-control}{fresh-control rule}.
+Require valid syntax and authentication, \(j=j_0+1\), \(t\ge t_0\), and the
+planned outcome. A retained receipt fails this check. A planned refusal
+requires a repeat of the current root bytes or overlapping grace under the
+fresh rule, and consumes no position or tick. A gap checks the same
+position and tick bounds, sets \((j_0,t_0)=(j,t)\), expires tags, accepted
+IDs and receipts at \(u\le t-W\), and clears grace when \(t>g\). It creates
+no packet receipt or rate keys. For an accept, check eligibility of the
+rendered proof root and run the rendered honest body through ordinary
+ingress and authenticated admission. Use the modeled ingress inputs for the
+plan entry, including the clock sample. Require a fresh accept at the exact
+planned position and tick, with the sample equal to that tick.
+
+Any failed check or unexpected outcome discards the buffered audit and
+returns \(\bot\) as its audit component. In particular, only a gap entry
+produces a gap row. The plan and public setup above remain available on every
+draw, including \(\bot\), as do open-credential and named-snapshot path answers.
+On success each control outcome accompanies its planned version, tick,
+grace, and attempted position. The rendered root, configuration and order
+key, position, tick bound, receipts, current root, and grace determine
+the outcome. The control trace records the consumed position on a commit.
+A refusal consumes none. Only a planned gap emits a gap row, containing
+its position. Each accepted row contains the committed position and tick,
+ordered tags and prelude ID from the body, the planned application bytes,
+and SHA-256 of \(B\mathbin\Vert\mathrm{ticket}_j\) from the accepted receipt.
+The ticket contains the 8-byte position and the 64-byte Ed25519 signature
+on the wire domain, position and SHA-256 of \(B\) (Appendix~\ref{app:wire}).
+Proof and ticket bytes remain internal.
+
+For \(W=2\), let \(v_0\) contain \(A\) and a vacancy, and let \(v_1\) fill
+that vacancy with a leaf \(c\). After an accept at \((j,t)=(0,0)\), propose
+\(v_1\) at \((1,1)\) with grace through tick \(1\). If \(c=0\), the leaf
+vectors and roots agree. The rotation refuses, leaving the refusal plan's
+gap at \((1,2)\) and later accept at \((2,2)\) under \(v_0\). With distinct
+root bytes, the commit plan instead puts the gap at \((2,2)\) and the
+accept at \((3,2)\) under \(v_1\). Either gap expires the first accept's
+rate keys, and the commit plan's gap also clears grace. With valid bodies,
+both later accepts land at their planned positions. Each plan returns
+\(\bot\) at the control on the opposite root outcome.
+
+\textbf{Game~3 (active prefix leakage).}
+The real and ideal experiments take the same inputs. Fix a selected index
+\(b\in\{0,1\}\) and a public budget \(Q\) before setup. The driver initializes
+both rendered stores as above, two empty class maps, and a counter \(u=0\).
+Enrollment, snapshot declarations, and open-path queries use the setup
+interface above. The remaining commands are an honest pair, a literal,
+a reference, or a named rotation proposal to the trusted controller.
+
+An honest pair passes the driver two descriptors \((P_i,H_i)\).
+The public part \(P_i\) is the scope, target tick, named root version and
+epoch, \(M,n\), and public payload metadata. The private part \(H_i=(h_i,\ell_i)\)
+names the handle and lane. The driver receives both choices. The selected
+transcript carries neither a protected handle nor a lane field. Submission
+commands use shared transport inputs \(a\), including the ingress clock sample.
+A literal carries \(M,n,B\). A reference carries \(M,n,p\) and resolves \(p\)
+in each store's local honest-body table, including earlier ordered rejects.
+
+For an honest pair, \texttt{Preflight} checks ingress authentication,
+availability, route and envelope framing, scope and tick pins, message-field
+computation, the shared sample against the local tick bound, and capacity
+for a fresh position. It uses the agreed public inputs and the local store.
+The renderer supplies the canonical body fields, including the local pins
+and the computed digest. Preflight records its result and any failure effects
+for the driver to apply. \texttt{Admissible} checks the protected role,
+occupancy at the handle's immutable slot in the named snapshot, the lane
+range \(0\le\ell_i<q\), and eligibility of that snapshot's concrete root
+at the target tick in the local store. \texttt{Extend} works on a copy of
+the map and returns a trial map and the vector of class numbers for
+\((h_i,\sigma,\ell_i,L)\) in public label order. A new tuple receives its
+number at first occurrence.
+
+\begin{samepage}
+{\footnotesize
+\begin{verbatim}
+Honest((P0,H0),(P1,H1),a):
+  if P0 != P1: STOP
+  P = P0
+  f[i] = Preflight(S[i],P,a) for both i
+  if f[0].pass != f[1].pass: STOP
+  if neither passes:
+    apply both local failure effects
+    emit selected pre-order result; return
+  if either local Admissible check fails: STOP
+  (trial[i],c[i]) = Extend(map[i],P,H[i]) for both i
+  if c[0] != c[1] or u == Q: STOP
+  map = trial
+  u = u + 1
+  B[i] = Render(i,P,f[i].data,c[0]) for both i
+  Submit(a,P.M,P.n,B,saveHonest=true)
+\end{verbatim}
+}
+\end{samepage}
+
+{\footnotesize
+\begin{verbatim}
+Literal(a,M,n,B):
+  Submit(a,M,n,(B,B),saveHonest=false)
+
+Reference(a,M,n,p):
+  B[i] = Lookup(S[i].honest,p) for both i
+  Submit(a,M,n,B,saveHonest=false)
+
+Rotate(v,t,g'):
+  j = S[b].next
+  q[i] = Preview(S[i],v,t,g',j) for both i
+  if exactly one q[i] is a fresh commit: STOP
+  if neither is a fresh commit: emit refusal
+  else: install both; emit selected control event
+\end{verbatim}
+}
+
+\texttt{Render} receives the common vector only after all guards pass and
+the pair is charged. In the real branch the driver also supplies \(H_i\)
+to the local renderer, which looks up the opening and path and generates
+the real tags and proof. In the distinct-class ideal, renderer \(i\)
+receives \(P\), the checked public inputs and common ordered class vector,
+and access to its own rendered setup. It resolves the named root to local
+bytes, obtains the pinned fields, and looks up each class in its own table.
+For a new class it draws uniformly from the field values unused by protected
+classes in that store. It forms the public vector, simulates the proof with
+its local trapdoor, and encodes the canonical body. The handle, lane, and
+protected opening stay on the driver side of the ideal interface. Intermediate
+hybrids use the same driver with the proof, leaf, or tag source specified
+below. Every hybrid charges one unit per pair before either body is rendered,
+including pairs that produce ordered rejects. Pre-order failures, stopping
+calls, literals, references, and controls spend no units and extend no maps.
+
+\texttt{Submit} runs the \hyperlink{admission-transition}{wire transition}
+separately in each store. A reference miss fails before signing. The supplied
+\(M,n\) must bind to the submitted body. For a rendered honest pair, ingress
+uses the checked context and the same clock sample, within the serial step.
+Signing uses the local next position. The local authenticated transition
+checks eligibility, prelude reuse, proof validity, and live tags and applies
+each local decision even when the other differs. An ordered rejection advances
+position and tick and performs expiry without inserting rate keys. Each
+ordered honest attempt saves its local unsigned body at its local position.
+On pre-order failure the selected view gives the coarse wire status and
+text, public submission metadata, and a pre-order marker. The metadata
+are the agreed payload metadata in \(P\) on an honest pair and the supplied
+\(M,n\) on a literal or reference. Ingress uses \(a\), the descriptor or
+submitted bytes, the selected service and intake state, bearer and pins,
+position and tick bounds, and its honest-body table for a reference.
+A missing reference takes the ordinary pre-order rejection reply.
+Authentication or route failure returns HTTP 401, unavailability returns
+503, and other pre-order rejections return 400. No position is consumed.
+
+Ordered decisions give the coarse accept or reject reply, the same
+metadata, and the selected position. The authenticated transition uses
+the body and its tick, \(M,n\), the pinned keys and policy, position and
+tick bounds, eligibility and grace, receipts, accepted prelude IDs, and
+live tags. Only an accept adds the opaque ID drawn by the selected store.
+Each ordered honest attempt adds its unsigned \(B\), including its proof,
+even on rejection. Tickets, packet digests, diagnostics, and the other
+store stay private.
+
+\texttt{Preview} resolves the authorized version locally and signs the control
+with the local configuration digest and order key. It applies the
+\hyperlink{fresh-root-control}{fresh-control rule} on a copy, including
+syntax, authentication, receipt lookup, fresh position, tick monotonicity,
+distinct current root bytes, and the grace checks. Enabled grace ends in
+\([t,\min(2^{48}-1,t+W-1)]\). Only a fresh commit qualifies for installation.
+The proposal \((v,t,g')\) is public. The attempted position is the selected
+next position in both previews. When both commit, the event reports
+\((v,t,g',j,\mathrm{commit})\). The selected root bytes come from the announced
+snapshot, and the selected current root and grace determine the eligibility
+update under the rule above. If neither preview gives a fresh commit, the
+reply is a single refusal for that proposal and neither store advances.
+\texttt{STOP} terminates with one common marker, preserving the earlier
+transcript. The stopping command contributes only that marker and leaves
+both stores and the class maps as they were.
+
+For a replay, first order an honest accept at position zero in each store.
+A literal copy of the selected body can pass its local pin and order a
+duplicate rejection at position one while the other pin fails before signing.
+The next positions are then two and one. At the selected position two, an
+otherwise fresh rotation can commit only in the selected preview, so neither
+preview is installed. Starting again after position zero, a reference to
+zero instead uses the local body in each store. Both can order duplicate
+rejections at position one and commit the rotation at position two.
+
+\begin{samepage}
+\textbf{Salted-leaf hiding.} The hiding challenger samples a bit \(b\) and, upon each
+adaptive protected enrollment \(h\), draws a seed \(s_h\) and independent salts
+\(\rho_h,\widehat\rho_h\) uniformly, returning either
+\(\mathrm{Poseidon}(s_h,\rho_h,101)\) when \(b=0\) or
+\(\mathrm{Poseidon}(0,\widehat\rho_h,101)\) when \(b=1\). In both branches, it answers
+adaptive tag queries \((h,\sigma,\ell,L)\) using the real function
+\(F_{s_h}(\sigma,\ell,L)\) over the declared scope, lane, and label domain without
+revealing protected seeds, salts, openings, or genuine proofs. The reduction selects
+open seeds and salts, places each returned protected leaf in its handle's immutable
+slot, keeps that leaf across all versions retaining the handle, recomputes \mbox{public roots}
+under the control schedule, and extracts open paths from those versions; we assume the
+distinguishing advantage \(\operatorname{Adv}^{\rm hide}\) is small, treating Merkle
+binding separately.\par
+\end{samepage}
+
+\begin{samepage}
+\textbf{Multi-user tag PRF.} Upon adaptive enrollment of each protected handle, the
+challenger provides oracle access either to \(F_{s_h}(\sigma,\ell,L)=
+\mathrm{Poseidon}(\mathrm{Poseidon}(s_h,\sigma,\ell),L)\) for an independently sampled
+hidden seed \(s_h\) or to an independent uniform random function over the same domain
+into \(\mathbb F_r\), maintaining the same oracle across compatible versions while the
+reduction samples open keys and commitment state independently. The assumption bounds
+the distinguishing advantage \(\operatorname{Adv}^{\rm prf}\) between these oracle
+families, accounting for accidental collisions among sampled seeds; once leaves are
+replaced, protected keys enter the simulation solely through this oracle.\par
+\end{samepage}
+
+\textbf{Simulation of both stores.} Fix the selected index \(b\). Each
+reduction samples the shared inputs and runs the observer and both stores
+online. The control gate uses each store's configuration, order key,
+concrete root bytes, position, tick, receipts, and grace. The honest gate
+uses the shared roster, submitted descriptors, local preflights and
+eligibility, and the two class maps. Every hybrid checks the counter before
+committing either class extension or rendering either body. Literal and reference inputs run
+through the ordinary byte transition.
+
+First switch protected Groth16 proofs in one setup at a time. Each reduction
+uses the challenger setup for that store and generates the other setup
+locally. It has real enrollment witnesses for the switch and requests at
+most \(Q\) proofs in the challenger setup. In the simulated distribution
+the first two proof exponents are uniform and the trapdoor sets the third
+by the verification equation \cite{groth}. Both model distributions resample
+noncanonical identity points. The optional native proof pool aborts on a
+degenerate proof instead. Every hybrid verifies submitted bytes under the
+store's public verification key.
+
+Next enroll \((i,h)\) separately for each protected handle \(h\) in store
+\(i\) in the hiding game. Use each returned leaf to compute the corresponding
+roots, announcements, configuration digest, and open paths. Query the real
+tag oracle on each protected honest coordinate needed by either renderer.
+With substituted leaves, the PRF reduction uses the same namespaces and
+replaces these functions jointly. Each switch uses two enrollments per
+protected handle and at most \(2QK\) coordinate queries. The reduction
+samples open state, signing keys, and simulation trapdoors locally.
+References reuse stored bytes and literals use the public verifier, so
+neither needs an oracle query.
+
+In the random-function branch, couple each store's protected draws to draws
+without replacement. The \(k\)-th new class can first disagree with
+probability at most \((k-1)/r\). Until a disagreement in either store, both
+gates and all ordered transitions coincide. The sum of the two collision
+bounds gives the final term of \eqref{eq:active-pair-advantage}.
+
+In the final ideal comparison, exchange the rendered stores and the selected
+index while keeping the two descriptor streams and their class maps in their
+original order. The public roster is shared. After public agreement, honest
+admissibility is the conjunction of both roster-and-lane checks and both
+local eligibility checks. The preflights exchange places and the trial class
+vectors are unchanged. On continuation, the common vector supplies both
+renderers. Literals stay byte-identical and references resolve in the
+exchanged tables. Carry each store's setup, state, and random coins with
+it, including its proof and opaque-ID draws. The observer sees the same
+selected announcements and open-path answers, pre-order replies and markers,
+and ordered replies, metadata, positions, IDs, and honest unsigned bodies.
+The scheduled control position comes from the same selected state, and the
+preview results exchange places, giving the same commit event, refusal, or
+stop. The public, admissibility, class-vector and budget guards likewise
+give the same continuation or stop. This couples the entire selected
+transcript through its first stop.
+
+\textbf{Game~2 simulation.} Use the same replay and release rule for real
+proofs, simulated proofs at the real roots, simulated proofs at the
+substituted-leaf roots with real tags, and simulated proofs at those
+substituted roots with random-function tags. Every switch computes the
+public setup, runs the authenticated checks on its own rendered roots,
+and returns the prescribed view even if replay fails. Equal leaf vectors
+give equal roots, and freshness is tested on the resulting bytes.
+The Groth16 switch uses the real witnesses. After the leaf switch the
+renderer uses the proof trapdoor. In the random-function branch, each
+planned coordinate has a distinct input within its assignment. Coupling
+these draws to sampling without replacement costs at most
+\(\binom{QK}{2}/r\), including runs that stop early.
+
+Couple the final ideals with the same trusted plan, substituted leaves,
+open setup, concrete roots, simulation CRS and trapdoor, registry and
+order signers, and modeled ingress inputs including clock samples. Share the
+distinct tag stream by planned accept and coordinate.
+Both accepts use the same public descriptor, concrete root, tags, and
+proof coins. Their unsigned bodies and tickets at matching positions agree.
+The same concrete checks give identical control outcomes, gap updates,
+and first failure, if any. Public setup and open-path answers agree,
+and on success SHA-256 hashes identical full signed packets. This
+coupling includes every setup draw and gives the common ideal in
+Theorem~\ref{thm:active-simulation}. \(\square\)
+
+\textbf{Bridge and retry disclosure.} The published rejection in Figure~\ref{fig:bridge}
+shares at least one tag input with each accept. It can leave an ordered decision and private
+receipt without inserting rate keys.
+
+\textbf{Who sees what.} Theorem~\ref{thm:passive-feed} covers the drained sequence.
+Interim snapshots, delivery times, and reply latency provide side information.
+Game~3 models the guarded proof-publishing wrapper.
+Consider a read-only support role that checks whether expired admission keys
+have left the live index. Its snapshot permission would return only the
+logically live admission keys. WAL and checkpoint files, rejected bodies,
+receipt records, response metadata (including timing), TLS logs, and private
+openings require separate permissions outside this role. This is a deployment
+projection. The staged HTTPS relay exports coarse replies. In this key-only
+view, a reader retaining two snapshots can match a reused stable lane key.
+Direct Dyadic uses disjoint label inputs for accepted ticks at least \(W\)
+apart, so an equality there requires a tag collision. An operator who also
+sees the replies or logs has a joined view beyond this comparison.
+
+\begin{samepage}
+When two devices pick lanes independently and uniformly among \(m\ge2\) free lanes in
+the same tick, they collide with probability \(1/m\); our deadline benchmarks assign
+starting lanes explicitly to control contention, letting the first ordered request
+succeed while forcing the second device to prove for another lane or tick, whereas
+disjoint assignments prevent races at the risk of stranding free lanes.\par
+\end{samepage}
+
+\noindent Publishing rejected tags reveals same-lane collisions, while across distinct lanes an ideal false
+match occurs with probability at most \(K^2/r\) by a union bound.
+
+\begin{samepage}
+Suppressing rejected tags hides the same-lane edge, and the view must also align or
+withhold timing and sequence gaps.\par
+\end{samepage}
+
+\begin{samepage}
+\section{Canonical transport and durable state}
+\label{app:wire}
+
+To ensure the verifier inspects the exact bytes signed by ingress, RND3 defines a single
+canonical wire format with the offsets listed in Table~\ref{tab:wire}, carrying
+\(K=1+\lceil\log_2W\rceil\) ordered tags in the unsigned body, followed by the internal
+order ticket.\par
+\end{samepage}
+
+Integers use unsigned, fixed-width, big-endian encoding; scalars must lie strictly below
+\(r\), affine limbs strictly below the distinct BN254 base-field prime, \(G_1\) points
+in affine \((x, y)\) form, and \(G_2\) points as limbs \((x.c_0, x.c_1, y.c_0, y.c_1)\)
+over the local \(i^2=-1\) basis.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Canonical RND3 byte offsets. The prelude and proof form the
+unsigned body. The order ticket stays internal.}
+\label{tab:wire}
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{.43\columnwidth}@{}}
+\toprule
+\textbf{Half-open offsets} & \textbf{Bytes} & \textbf{RND3 content} \tabularnewline
+\midrule
+\multicolumn{3}{@{}l}{\textit{Prelude}} \tabularnewline
+\addlinespace[1pt]
+\([0, 4)\) & 4 & ASCII RND3 \tabularnewline
+\([4, 6)\) & 2 & Version 3 \tabularnewline
+\([6, 8)\) & 2 & Public arity \(K+4\) \tabularnewline
+\([8, 40)\) & 32 & Policy identifier \tabularnewline
+\([40, 72)\) & 32 & SHA-256 of pinned VK bytes \tabularnewline
+\([72, 104)\) & 32 & Registry root \tabularnewline
+\([104, 110)\) & 6 & Canonical tick \tabularnewline
+\([110, 142)\) & 32 & Scope identifier \tabularnewline
+\([142, 174)\) & 32 & Message field \tabularnewline
+\([174, 174+32K)\) & \(32K\) & Ordered tags \tabularnewline
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textit{Proof}} \tabularnewline
+\addlinespace[1pt]
+\([174+32K, 430+32K)\) & 256 & Affine Groth16 \(\pi_A,\pi_B,\pi_C\), lengths 64, 128, 64 \tabularnewline
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textit{Ticket}} \tabularnewline
+\addlinespace[1pt]
+\([430+32K, 438+32K)\) & 8 & Order sequence \tabularnewline
+\([438+32K, 502+32K)\) & 64 & Ed25519 ticket signature \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{samepage}
+The HTTPS envelope takes the form \(\mathrm{be}_{32}(|M|)\Vert M\Vert n\Vert B\) (where
+\(\mathrm{be}_k\) denotes \(k\)-bit big-endian encoding), occupying exactly
+\(36+|M|+|B|\) bytes with \(0\le |M|\le4096\) and \(|n|=32\), while the internal signed
+path accepts \(M\) and \(n\) separately and enforces identical bounds on fresh packets
+alongside the registrar and certified receiver. Message hashing encodes
+\(n\Vert\mathrm{be}_{32}(|M|)\Vert M\) for payload lengths up to \(2^{32}-1\): because
+the first 32 bytes fix \(n\) and the next four bytes fix \(|M|\), shifting a length-like
+prefix from \(M\) into \(n\) cannot preserve the preimage, making the derived field
+element computationally binding under the message-hash assumption.\par
+\end{samepage}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Concrete relation and certified transport. The detached-certificate reference uses the width-64 Direct Dyadic profile.}
+\label{tab:concrete-relation}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.17\textwidth}
+                  >{\raggedright\arraybackslash}p{.79\textwidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Pinned rule}\\
+\midrule
+Scalar field &
+BN254 \(\mathbb F_r\). The eight groups give the hexadecimal digits of \(r\).\newline
+\mbox{\texttt{30644e72 e131a029 b85045b6 8181585d 2833e848 79b97091 43e1f593 f0000001}}.\\
+\addlinespace[2pt]
+Poseidon &
+Circomlib 2.0.5, \texttt{poseidon.circom} with that release's
+\texttt{poseidon\_constants.circom}. The \(x^5\) permutation starts with capacity zero
+and returns state word zero. Two inputs use width 3 and 8 full / 57 partial
+rounds. Three inputs use width 4 and 8 full / 56 partial rounds.\\
+\addlinespace[2pt]
+Hash inputs &
+Leaf \(P_3(s,\rho,101)\); parent \(P_2(\mathrm{left},\mathrm{right})\);
+tag \(P_2(P_3(s,\sigma,\ell),L_{\rm enc})\).
+The leaf uses constant 101. Node and tag calls have no extra domain word.
+The policy-bound scope field \(\sigma\) is computed from the pinned 32-byte wire
+scope \mbox{as above, before verification.}\\
+\addlinespace[2pt]
+Path and ranges &
+At depth 20, the private index is \(\sum_{i=0}^{19}b_i2^i\) with bits
+\(b_i\). For level \(i\) from the leaf, bit zero puts the running node on the
+left of sibling \(i\), bit one on the right. The last node must equal \(R\).
+\texttt{Num2Bits} restricts index, tick and lane to 20, 48 and 3 bits.
+Public inputs are ordered tags, root, tick, \(\sigma\), and \(\chi\).\\
+\addlinespace[2pt]
+Initial tree and vacancy &
+The dense fixture initializes \(2^{20}\) occupied leaves. For
+\(i<2^{20}-1\) it uses \((s,\rho)=(10^6+i,3\cdot10^6+i)\); the final
+leaf uses \((19013,8272363)\). The relay rebuilds the final 64-leaf
+subtree and reuses the archived outer siblings. Revocation sets the removed
+leaf to field zero and the corresponding roster slot to null. The circuit
+has no occupancy predicate.\\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Certified interface}}\\
+\addlinespace[2pt]
+Issuer &
+Decode the canonical 398-byte prelude and bind \(M,n\). Look up the root
+and private index in the occupied snapshot. Match root, seed, salt and all
+siblings, and require \(0\le\ell<8\). The pinned witness calculator checks
+the relation and the issuer compares every public output before signing
+the domain-prefixed prelude.\\
+\addlinespace[2pt]
+Detached receiver API &
+\texttt{submit(packet,\{message,nonce,certificate\})} takes an already
+ticketed 726-byte RND3 buffer. The three application fields are separate
+buffers. The receiver decodes the first 398 bytes, checks canonical
+statement pins and scalars, \(0\le |M|\le4096\), \(|n|=32\), and message
+binding. It then requires exactly 64 certificate bytes under the pinned
+registrar key. The signature covers \texttt{RN-CSF/registrar-cert/v1},
+one NUL and the prelude.\\
+\addlinespace[2pt]
+Order of checks &
+The caller assigns and signs the ticket before invocation. The certificate
+gate runs before internal ticket authentication, receipt lookup, and fresh
+admission. Gate failure consumes no position. A fresh passing call still
+checks root eligibility, proof and conflicts. The tested API adds no
+certificate bytes to the RND3 body or HTTPS frame.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Every domain separator below is ASCII terminated by a single NUL byte.\par
+\begin{samepage}
+The policy ID hashes \texttt{RN3/policy}, a mode byte (\(0\), \(1\), or \(2\) for
+dyadic, aligned, or explicit), \(\mathrm{be}_{32}(W)\), \(\mathrm{be}_{32}(q)\),
+and the 32-byte clock ID under SHA-256. The wire scope must match its pinned
+32-byte value.\par
+\end{samepage}
+Hashing \texttt{RN3/scope-field}, the policy ID, and the scope identifier to the
+field yields \(\sigma\).\par
+\begin{samepage}
+Hashing \texttt{RN3/message} with the nonce-length-message tuple yields \(\chi\).
+The hash-to-field routine appends
+\(\mathrm{be}_{32}(c)\) for \(c=0,\ldots,2^{32}-1\) sequentially, interprets SHA-512
+output as a big-endian integer, accepts the first value strictly below
+\(2^{512}-(2^{512}\bmod r)\), and reduces it modulo \(r\) (failing on counter
+exhaustion). This makes the scope preimage unambiguous, with post-hash domain separation
+resting on binding of the policy digest and scope hash.\par
+\end{samepage}
+
+For pinned dyadic circuits with \(K=1+\log_2 W\), the block label encodes as the field
+integer \(K W b\), and bit \(j\)'s boundary label encodes as
+\[
+ K\big[W(b+\operatorname{bit}_j(x))+2^{j+1}p_j(x)\big]+j+1 .
+\]
+Taking the residue modulo \(K\) distinguishes the block label from every boundary bit,
+while dividing the quotient by \(W\) recovers both the boundary index and the shifted
+prefix in \([0,W-1]\). A 48-bit tick satisfies \(b\le 2^{48}/W-1\) and bounds boundary
+indices by \(2^{48}/W\)---specifically, \(t=2^{48}-1\) names boundary \(2^{42}\) (43
+bits) at \(W=64\) and boundary \(2^{32}\) at \(W=65{,}536\), keeping all labels below
+\(K(2^{48}+W)<2^{53}<r\) at both widths---and tags evaluate
+\(\mathrm{Poseidon}(\mathrm{Poseidon}(s,\sigma,\ell),L_{\rm enc})\) for \(0\le\ell<8\).
+
+\begin{samepage}
+For example, with \(n=0^{32}\) (32 zero bytes) and \(M=\texttt{58}\)
+(hex), the first SHA-512 input, grouped in hex, is
+\par\smallskip
+{\centering
+\begin{tabular}{@{}ll@{}}
+Domain & \texttt{524e332f6d65737361676500}\\
+Nonce & \texttt{00000000000000000000000000000000}\\
+      & \texttt{00000000000000000000000000000000}\\
+Length & \texttt{00000001}\\
+Payload & \texttt{58}\\
+Counter & \texttt{00000000}
+\end{tabular}
+\par}
+\smallskip
+\end{samepage}
+It is accepted at counter zero. Its 32-byte scalar encoding is
+\par\smallskip
+{\centering
+\begin{tabular}{@{}l@{}}
+\texttt{2178910f93292eed4730a5a9d3f51b54}\\
+\texttt{74f14b6c56873fca27041853c7bb05db}
+\end{tabular}
+\par}
+\smallskip
+The HTTPS envelope starts with \texttt{00000001 58} followed by 32 zero bytes and \(B\);
+at \(W = 64\) and \(t = 63\), the tick encodes as \texttt{00000000003f} and the first
+boundary coordinate carries label \(883\) (\texttt{0373} in hex) for \(j=0\), boundary
+\(1\), and shifted prefix \(62\).
+
+
+
+The request ID is the SHA-256 hash of \texttt{RN3/request} prefixed to the
+\(174+32K\)-byte prelude of \(B\), the registrar signs \texttt{RN-CSF/registrar-cert/v1}
+prepended to that same prelude, and the order ticket signs \texttt{RN3/order},
+\(\mathrm{be}_{64}(j)\), and \(\text{SHA-256}(B)\). Each admission store pins its own
+Ed25519 order key across restarts so only its authorized serial path can issue fresh
+tickets and controls; because tickets omit store IDs and \(C\), two otherwise identical
+stores sharing an order key would also share \(C\).
+
+\begin{samepage}
+Upon receiving a retained packet, the verifier authenticates it and matches its
+position and full-packet SHA-256 to the stored receipt. It returns the prior outcome
+before inspecting separately supplied \(M,n\) or freshness.\par
+\end{samepage}
+\noindent Fresh signed admission checks \(M,n\) and trusts the signer's tick without a
+second local clock-equality check (after Table~\ref{tab:concrete-relation}'s gate on the
+certified interface).
+
+Signed control messages concatenate \texttt{RN4/rotate}, the 32-byte pinned
+configuration digest \(C\), an 8-byte position, a 6-byte tick, a 32-byte root, a 1-byte
+grace flag, and a 6-byte inclusive grace endpoint.\par
+\noindent The endpoint lies in \mbox{\([t,\min(2^{48}-1,t+W-1)]\)} when grace is enabled
+and is zero otherwise. Verification reconstructs the message with \(C\) and requires the signed configuration digest to
+match it (\(C\) is the SHA-256 digest of \texttt{RN4/store}, policy ID, VK hash, scope
+identifier, 32-byte initial root, and DER SPKI order-ticket public key) and checks the
+signature under that key, while control receipts hash the message together with its
+signature and positions never wrap.
+
+The transition table lists the checks in order across interfaces: every pre-signing
+failure leaves \((j_0,t_0)\), live tags, and receipt history intact, whereas once
+ingress signs, the ticket digest authenticates the unsigned big-endian tick at byte
+offsets \([104,110)\) even if remaining statement fields fail to decode.
+Ingress returns HTTP 401 on credential or route failures and 503 on unavailability,
+including clock failure or hash exhaustion.
+
+Committing sets \((j_0,t_0)=(j,t)\), writes a receipt, and expires tags, receipts, and
+accepted IDs at \(u\le t-W\), while the physical tag index keeps the current and
+immediately preceding \(W\)-tick blocks and preserves live tags across root rotations.\par
+\begin{samepage}
+\noindent Eligibility \(E=(R_c,G)\) permits \(R_c\) and the grace root \(R_g\)
+if \(G=(R_g,g)\) exists and \(t\le g\).
+\hypertarget{fresh-root-control}{\emph{Root controls}} validate syntax and
+authentication before returning a matching retained receipt. Otherwise, a control
+commits iff \(j=j_0+1\), \(t\ge t_0\), \(R'\ne R_c\), and either it requests no grace
+or no grace pair is active at \(t\). Refusal consumes no position and leaves
+\((j_0,t_0)\), eligibility, receipts, and expiry unchanged. A commit at \(t>g\)
+clears expired grace, and a no-grace rotation clears grace at any tick.\par
+\end{samepage}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.75\columnwidth}cc@{}}
+\multicolumn{3}{@{}l}{\hypertarget{admission-transition}{\textbf{Authenticated admission transition}}}\\
+\toprule
+Input and effect & Advance & Expire\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{HTTPS before signing}}\\
+Wrong method, route, or bearer for \texttt{POST /submit}. & No & No\\
+Service closed, failed, or at intake capacity. & No & No\\
+Bad content type, length, transfer encoding, or body read. & No & No\\
+Service failed when queued admission starts. & No & No\\
+Invalid framing, bounds, or statement encoding. & No & No\\
+Hash counter exhausted. Mark service failed. & No & No\\
+Canonical \(\chi\ne H_{\rm msg}(M,n)\). & No & No\\
+Clock not a 48-bit unsigned integer or below \(t_0\). & No & No\\
+\(t\ne t_{\rm clock}\) (earlier or later). & No & No\\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textit{Signed packets and controls}}\\
+Bad length, control syntax, or authentication. Reject. & No & No\\
+Matching authenticated receipt. Return it. & No & No\\
+\(j\ne j_0+1\) or \(t<t_0\), including expired replay. Reject. & No & No\\
+Control repeats \(R_c\) or requests overlapping grace. Refuse. & No & No\\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textit{Position-consuming inputs}}\\
+Valid control to \(R'\) with grace \(g'\). Set \(E=(R',(R_c,g'))\). & Yes & Yes\\
+Valid no-grace control to \(R'\). Set \(E=(R',\varnothing)\). & Yes & Yes\\
+Undecodable signed statement. Commit reject at signed \(t\). & Yes & Yes\\
+Signed admission check fails. Reject without rate keys. & Yes & Yes\\
+Signed checks pass. Accept, index tags and ID, enqueue. & Yes & Yes\\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\textit{Publication}}\\
+Outbox acknowledgement. Delete pending item. & No & No\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{samepage}
+\textbf{Local commit and publication.} A writer lease guards both WAL and feed, where
+each WAL frame packs a 4-byte big-endian length in \([1,2^{24}]\), UTF-8 JSON, and the
+SHA-256 checksum of length and JSON. Decisions are synced before state application:
+accepts append pending items in commit order, whereas a separate synced
+\texttt{outbox\_acked} WAL record removes an acknowledged outbox ID without advancing
+sequence positions (receipt expiry never deletes pending items). The relay drains the
+outbox serially after every acceptance and before accepting connections on restart,
+suspending admission until reopen if draining fails.\par
+\end{samepage}
+
+\textbf{Checkpoint cut.} Given interval \(S>0\), committing at \(j\) triggers a
+checkpoint whenever \(S \mid (j + 1)\) (with explicit checkpoints queued identically).
+
+Under the write lease, a checkpoint snapshots post-frame state: frame offsets and
+checksum, position, tick, roots, buckets, receipts, accepted IDs and count, and the
+ordered pending map, including entries with expired receipts.
+
+\begin{samepage}
+The relay writes the configuration, anchor, and state into a SHA-256 envelope in
+\texttt{snapshot.next}. It syncs and closes the file, renames it to
+\texttt{snapshot.json}, and syncs the parent directory where supported (skipped on
+Windows). The WAL undergoes no prefix reclamation,
+and a checkpoint can occur between a decision commit and its outbox publication or
+acknowledgement.\par
+\end{samepage}
+
+\textbf{Restart cut.} During recovery, the relay validates WAL initialization and loads
+\texttt{snapshot.json} only if its checksum, configuration, and anchor WAL end offset
+and checksum all verify, replaying frames after that anchor (or from WAL initialization
+if no valid snapshot exists) while preserving insertion order in the pending map.
+Truncated trailing frames are trimmed and synced, complete frames sitting in the OS page
+cache may survive even if process exit preceded the return of sync (recovering a
+decision without a reply), and any checksum mismatch or malformed record aborts
+recovery.
+
+\textbf{Recovery invariant.} Assuming distinct IDs, the recovered feed forms a prefix of
+committed WAL accept order: recovery parses complete rows, trims any partial trailing
+line, and verifies that the oldest pending item either matches a row in the prefix on
+ID, bucket, and payload or extends the prefix by one---acknowledging an existing match
+without re-appending or re-syncing, syncing any new row before appending it to the
+in-process feed, and retaining pending items across receipt expiry.
+
+Our FIFO guarantee assumes a single writer, trusted storage, an intact OS and page
+cache across exits, and eventual restart and drain. It excludes interrupted checkpoint
+installation, remote delivery, replicated failover, rollback, and storage corruption
+(Appendix~\ref{app:stages} tests crash interruption and checkpoint replay).
+
+An exit before commit can drop an attempt outside Theorem~\ref{thm:passive-feed}
+and mixed-history audits. Power loss can discard unsynced feed rows even after
+recovery acknowledgement. Our evaluation reads the in-process feed.
+
+\begin{table}[!b]
+\centering
+\caption{Exact rolling policies with the same window. A signed packet
+has \(502+32K\) bytes for \(K\) tags, including the proof and order
+ticket. Times are for Groth16 verification on frozen inputs.}
+\label{tab:rolling-baseline}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}rlrrD{.}{.}{2}D{.}{.}{2}@{}}
+\toprule
+\(\boldsymbol{W}\) & \textbf{Schedule} & \textbf{Tags} & \textbf{Bytes} &
+\multicolumn{1}{c}{\textbf{p50 (ms)}} & \multicolumn{1}{c}{\textbf{p95 (ms)}} \\
+\midrule
+64 & Dyadic   &   7 &   726 & 8.30 & 9.36 \\
+64 & Explicit &  64 & 2,550 & 6.14 & 6.98 \\
+\addlinespace[2pt]
+256 & Dyadic   &   9 &   790 & 8.01 & 9.25 \\
+256 & Explicit & 256 & 8,694 & 8.07 & 9.52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!b]
+\centering
+\caption{Two exact lane policies at \(W=64\). Both signed sizes use
+\(502+32K\) bytes and exclude detached certificates. With \(L\)
+live accepts, the logical index excludes expired keys, receipts, and logs.}
+\label{tab:stable-lane-control}
+\footnotesize
+\setlength{\tabcolsep}{4.25pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.39\columnwidth}
+                    >{\raggedright\arraybackslash}p{.283\columnwidth}
+                    >{\raggedright\arraybackslash}p{.257\columnwidth}@{}}
+\toprule
+ & \textbf{Direct Dyadic} & \textbf{Stable key} \\
+\midrule
+Client circuit constraints & 7,091 & 5,411 \\
+Client-supplied tag fields & 7 & 1 \\
+Groth16 proof bytes & 256 & 256 \\
+Signed RND3 bytes & 726 measured & 534 by format \\
+\addlinespace[2pt]
+Distinct live-index keys & At most \(7L\) & \(L\) \\
+Rate-key equality \newline a window apart & no required match & same lane key \\
+\addlinespace[2pt]
+Seven audit tags \newline per accept & from verified tags & optional operator projection \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+HTTP 202 confirms admission commit even while publication remains pending.\par
+\begin{samepage}
+After a lost reply, an unsigned retry at the current tick can incur a duplicate
+rejection (even with a regenerated proof), while a stale tick fails prior to signing.
+Both return HTTP 400, so resolving whether the original request committed can
+require private confirmation.\par
+\end{samepage}
+
+\section{Additional Relay Measurements}
+\label{app:stages}
+
+\subsection{Component and sustained relay measurements}
+\label{app:stage-measurements}
+
+\textbf{Exact sliding baseline.} An explicit schedule tags each of the \(W\) windows
+covering tick \(t\) by its rightmost endpoint in \(\{t,\ldots,t+W-1\}\), so two requests
+sharing seed, scope, and lane collide on an endpoint label iff their ticks lie fewer
+than \(W\) apart.
+
+\makeatletter
+\@dblfptop=0pt
+\makeatother
+\setcounter{dbltopnumber}{2}
+\begin{table*}[!t]
+\footnotesize
+\renewcommand{\arraystretch}{1.13}
+\centering
+\caption{Storage and overload by history. Maxima are sampled at
+wave boundaries. Only logically live tags count. Log sizes cover 2,767 timed
+requests per history. Pressure is measured in a separate fixture.
+Aligned denotes the RLN-style control.}
+\label{tab:storage}
+\begingroup
+\setlength{\tabcolsep}{7.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Live state (max.)}} &
+\multicolumn{3}{c}{\textbf{Disk}} & &
+\multicolumn{2}{c}{\textbf{Pressure fixture}} \tabularnewline
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){8-9}
+\textbf{Trial} & \textbf{Live tags} & \textbf{Receipts} &
+\shortstack[c]{\textbf{Snapshot (KiB)}\\\textbf{final / max.}} &
+\shortstack[c]{\textbf{WAL}\\\textbf{(MiB)}} &
+\shortstack[c]{\textbf{Feed}\\\textbf{(MiB)}} &
+\shortstack[c]{\textbf{RSS max.}\\\textbf{(MiB)}} &
+\shortstack[c]{\textbf{503}\\\textbf{p50 (ms)}} &
+\shortstack[c]{\textbf{503 /}\\\textbf{Verify}} \tabularnewline
+\midrule
+Direct Dyadic 64 R1 & 1,820 & 347 & 202.3 / 217.5 & 2.27 & 0.34 & 126.09 & 8.43 & 4 / 0 \tabularnewline
+Direct Dyadic 64 R2 & 1,820 & 347 & 202.3 / 217.5 & 2.27 & 0.34 & 126.15 & 7.93 & 4 / 0 \tabularnewline
+\addlinespace[1.5pt]
+Aligned 64 R1 & 264 & 347 & 91.9 / 106.3 & 1.50 & 0.34 & 125.68 & 11.29 & 4 / 0 \tabularnewline
+Aligned 64 R2 & 264 & 347 & 91.9 / 106.3 & 1.50 & 0.34 & 126.30 & 7.36 & 4 / 0 \tabularnewline
+\addlinespace[3pt]
+Direct Dyadic 65,536 R1 & 4,420 & 347 & 400.1 / 418.0 & 3.59 & 0.34 & 125.58 & 8.53 & 4 / 0 \tabularnewline
+Direct Dyadic 65,536 R2 & 4,420 & 347 & 400.1 / 418.0 & 3.59 & 0.34 & 126.18 & 6.74 & 4 / 0 \tabularnewline
+\addlinespace[1.5pt]
+Aligned 65,536 R1 & 264 & 347 & 94.1 / 108.8 & 1.51 & 0.35 & 124.27 & 10.46 & 4 / 0 \tabularnewline
+Aligned 65,536 R2 & 264 & 347 & 94.1 / 108.8 & 1.51 & 0.35 & 126.22 & 10.48 & 4 / 0 \tabularnewline
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table*}
+
+\begin{table*}[!t]
+\footnotesize
+\renewcommand{\arraystretch}{1.13}
+\centering
+\caption{Pooled relay latencies (ms), p50 / p95 / p99.
+Paired counts give Direct / Aligned at each width.
+Aligned denotes the RLN-style epoch-and-lane control.
+Completed decodes exclude 48 subgroup failures per cohort
+(see Appendix~\ref{app:stage-measurements}).}
+\label{tab:stages}
+\begingroup
+\catcode`\/=\active
+\def/{\kern.11em\char47\relax\kern.11em}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.218\textwidth}rrr@{\hspace{14pt}}rr@{}}
+\toprule
+ & & \multicolumn{2}{c}{\(\boldsymbol{W=64}\)} &
+\multicolumn{2}{c}{\(\boldsymbol{W=65{,}536}\)} \tabularnewline
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+\textbf{Stage} & \textbf{Samples} &
+\multicolumn{1}{c}{\textbf{Direct}} & \multicolumn{1}{c}{\textbf{Aligned}} &
+\multicolumn{1}{c}{\textbf{Direct}} & \multicolumn{1}{c}{\textbf{Aligned}} \tabularnewline
+\midrule
+Fresh TLS setup & 16 & 8.62/10.92/10.92 & 7.61/9.86/9.86 & 8.99/13.69/13.69 & 9.33/12.94/12.94 \tabularnewline
+Accepted E2E & 4,126/4,190 & 136.36/263.55/276.45 & 127.79/248.26/260.96 & 138.11/265.64/288.21 & 131.13/254.64/269.58 \tabularnewline
+Rejected E2E & 1,408/1,344 & 62.90/152.40/191.85 & 60.00/143.89/181.20 & 61.28/159.37/196.05 & 59.64/154.15/190.92 \tabularnewline
+\addlinespace[3pt]
+HTTPS ingress through body read & 5,534 & 0.11/0.22/0.33 & 0.11/0.24/0.35 & 0.11/0.24/0.34 & 0.10/0.20/0.30 \tabularnewline
+Relay queue wait & 5,534 & 0.00/0.01/0.01 & 0.00/0.01/0.01 & 0.00/0.01/0.01 & 0.00/0.00/0.01 \tabularnewline
+Decode statement, \newline bind message, check tick & 5,534 & 0.10/0.18/0.27 & 0.09/0.17/0.25 & 0.12/0.21/0.33 & 0.09/0.15/0.22 \tabularnewline
+Ed25519 signing & 5,310 & 0.13/0.25/0.33 & 0.13/0.26/0.36 & 0.13/0.25/0.38 & 0.13/0.19/0.28 \tabularnewline
+\addlinespace[3pt]
+Proof decode (completed) & 4,750 & 10.45/13.22/14.69 & 10.26/12.74/14.13 & 10.39/13.26/15.44 & 10.58/12.94/14.77 \tabularnewline
+Groth16 verification & 4,750 & 17.50/20.34/21.61 & 16.00/18.62/19.75 & 17.72/20.88/23.83 & 16.56/19.33/21.23 \tabularnewline
+\addlinespace[3pt]
+WAL append, fsync and apply & 5,310 & 1.05/1.67/2.18 & 1.03/1.62/2.11 & 1.04/1.73/2.57 & 1.06/1.67/2.56 \tabularnewline
+Checkpoint & 40 & 3.88/5.63/5.88 & 3.12/4.33/4.63 & 5.02/7.89/9.41 & 3.12/3.85/4.13 \tabularnewline
+Feed fsync and \newline WAL acknowledgement & 4,126/4,190 & 1.72/2.37/2.83 & 1.70/2.38/2.79 & 1.66/2.53/3.84 & 1.78/2.56/3.52 \tabularnewline
+Server handler through reply & 5,534 & 31.26/36.30/38.88 & 29.61/34.25/36.14 & 31.42/37.28/43.51 & 30.43/35.09/39.58 \tabularnewline
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table*}
+
+Compiling explicit and dyadic circuits from the same authorization template at \(W=64\)
+and \(W=256\) with matched root, seed, lane, tick, scope, and message inputs across
+distinct tag domains yields 7,091 versus 20,771 constraints at \(W=64\) and 7,571 versus
+66,851 constraints at \(W=256\) (Table~\ref{tab:rolling-baseline}).
+
+\begin{samepage}
+Direct Dyadic shrinks signed packets by \(3.5\times\) at \(W=64\) and
+\(11.0\times\) at \(W=256\). For three frozen packets per profile spanning gaps
+below and at \(W\), 80 alternating post-warmup calls timed only \texttt{snarkjs}
+verification over parsed inputs. Neither schedule verified consistently faster.
+The release re-verifies and retimes these proofs with the shipped verification
+keys. Fresh proof generation for all four profiles requires more prover inputs.\par
+\end{samepage}
+At \(W=65{,}536\)
+explicit tags alone would span \(2\text{ MiB}\) and overflow the wire format's
+public-input arity field.
+
+\textbf{Mixed-trace conformance.} The Python verifier checks certificates, replays, and receipts offline. With the
+locked Node packages, the explicit/Dyadic benchmark retimes Groth16 on frozen
+packets. The HTTPS deadline runner uses the supplied width-64 prover artifacts.
+
+Over a sequential mixed trace containing two mid-history reopens, the relay matched a
+lane-aware oracle across all 285 decisions, emitting 204 feed records for 204 accepts
+while confirming the cap by counting live accepts.\par
+\begin{samepage}
+Another 24 requests hit an occupied lane with fewer than \(q\) live accepts for that
+seed. The serialized feed contained none of the 2,994 lowercase hex and standard
+base64 encodings of 1,497 distinct tag values across all 285 bodies (including
+rejects). The feed reveals only opaque IDs, payloads, buckets, and row order,
+treating delivery timing separately.\par
+\end{samepage}
+
+\begin{samepage}
+\textbf{A trusted stable-key control.} Both \(W=64\) circuits check membership, tick,
+lane, and message (Table~\ref{tab:stable-lane-control}). The control accepts against the
+client's single key \(u=\mathrm{Poseidon}(s,\sigma,\ell)\). The matched pilot compares
+admission fields.\par
+\end{samepage}
+
+The supplied WAL exporter copies stored tags, so its stable-key rows carry \(u\).
+An operator could compute seven tags \(\mathrm{Poseidon}(u,L(t)_i)\) for a separate
+projection that withholds \(u\) and its carrying body. Both audit models trust relay authorization and
+completeness. The optional projection also trusts the relay to compute its
+tags faithfully. The relay can link the stable key across windows. The key
+saves six client fields and up to six logical live-index entries per accept,
+modulo incidental tag collisions.
+
+Across both schemes, transport metadata and visible rejections can still link uses.
+
+
+
+
+
+\textbf{Aligned epoch-and-lane control.} The timed RLN-style profile uses
+the relay's BN254 Groth16 authorization relation with one public tag and
+public fields \(R,t,\sigma,\chi\). It verifies the depth-20 path for the
+salted seed leaf, a 48-bit tick and a three-bit private lane. The tag is
+\(P_2(P_3(s,\sigma,\ell),\lfloor t/W\rfloor)\). Ingress checks message binding and
+the exact clock tick. The relay rejects repeated live epoch-and-lane tags.
+The official \href{https://rate-limiting-nullifier.github.io/rln-docs/formal_spec.html}
+{\texttt{circom-rln} specification} authenticates a rate commitment to the
+identity commitment and the user's message limit, checks the message index
+against that limit, and outputs a polynomial share \(y=s+a_1x\) and a
+nullifier derived from \(a_1\). The timings here cover the aligned admission
+relation.
+
+\begin{samepage}
+\textbf{Sustained histories.} At each width, two matched runs per policy exercised
+precomputed proofs, up to eight concurrent TLS uploads, clock advances between waves,
+and a root rotation with 64 active credentials, 2,767 timed requests, and 2,355 distinct
+proof inputs per run.\par
+\end{samepage}
+\begin{samepage}
+\noindent Across 22,136 requests, the relay executed 19,000 Groth16
+verifications. In each 2,767-request run, the aligned control accepted all
+32 boundary probes that Direct Dyadic rejected. This gives 2,063/704
+accepts/rejects for Direct and 2,095/672 for Aligned, with 32 extra feed
+publications and sync/acknowledgement samples per aligned run.
+At each width, the two-run totals are 4,126/1,408 and 4,190/1,344,
+respectively, with 4,750 verifications per policy
+(Table~\ref{tab:stages}).\par
+\end{samepage}
+\noindent At \(W=64\), Direct and Aligned sustained \(36.05\) and \(37.97\)
+requests/s. At \(W=65{,}536\) they sustained \(35.57\) and \(36.81\) requests/s.
+Accept latency includes feed sync and acknowledgement. Two runs per
+configuration with differing publication loads leave causal attribution open.
+
+Retrying after a truncated WAL frame created the first committed row. Restarting
+after WAL sync recovered the pending outbox row, and restarting after feed sync
+preserved it without duplication.
+
+In one accept-heavy trace, checkpointing cut WAL replay from 4,720 to 104 frames
+and reopen latency from \(100.36\text{ ms}\) to \(20.04\text{ ms}\), preserving all
+2,064 accepts.
+
+\textbf{Stage and storage measurements.} Each history includes 2,375 complete proof
+decodes (passing coordinate, curve, nonidentity, and subgroup checks across all three
+group elements) and Groth16 calls, plus 24 requests per history (48 of 4,798 per cohort)
+failing the \(G_2\) subgroup check and contributing to Table~\ref{tab:stages}'s HTTP 400
+latency alongside invalid Groth16 proofs and live-tag conflicts. Table XI pools two runs
+per profile and times fresh TLS handshakes from socket callback to
+\texttt{secureConnect}.
+
+\begin{samepage}
+\noindent The short probe and all four full-sized requests received HTTP~503
+before body read, signing, or verification when stalled TLS uploads held all
+eight intake slots open (Table~\ref{tab:storage}, nearest-rank medians).\par
+\end{samepage}
+
+\begingroup\clubpenalty=10000
+\textbf{Index scale.} While the 64-credential workload sets replay occupancy, logical
+index size at admission depends solely on distinct tags from live accepts (with zero
+entries for unused credentials).\par
+\endgroup
+\begin{samepage}
+\noindent Physical storage retains the current and previous \(W\)-tick blocks until
+block expiration, separate from registry, receipt, and WAL storage.\par
+\end{samepage}
+\begin{samepage}
+\noindent Benchmarking the store's seven-key lookup on the same host with 100,000 and
+1,000,000 synthetic live keys split across two buckets over 49,152 post-warmup lookups
+per case (isolating index lookup from packet parsing, proof verification, and disk I/O)
+yielded median / 95th-percentile latencies of \(2.4 / 4.3\,\mu\mathrm{s}\) at 100,000
+keys and \(6.1 / 9.3\,\mu\mathrm{s}\) at one million keys on misses, versus \(1.1 /
+1.9\,\mu\mathrm{s}\) and \(2.0 / 3.1\,\mu\mathrm{s}\) when hitting the final key in the
+second bucket.\par
+\end{samepage}
+
+\textbf{Certified authorization check.} At \(W = 64\), the reference issuer runs the
+archived witness calculator to verify every public output against the requested
+statement, checks the opening against the registrar's occupied roster, and signs the
+message-bound prelude with Ed25519. Enforced ahead of the ordinary ordered verifier
+using a detached 64-byte certificate, the gate checks certification before admission.\par
+\begin{samepage}
+\noindent In the synthetic test, the relay accepts validly certified requests under both roots and
+rejects mismatched envelopes or nonces, missing or wrong-key certificates, and
+certificates transplanted onto different preludes. After rotation, the relay rejects a
+certificate under the retired root, and the issuer refuses to certify the revoked leaf
+under the replacement root.\par
+\end{samepage}
+
+
+\subsection{Rejection and retry replay details}
+\label{app:retry-replay}
+
+\textbf{Candidate confirmation.} Two \(W=64\) histories accept an identical body at
+position 0 and reject a duplicate at position 1---one replaying the original body and
+the other submitting a fresh proof for the same witness and prelude---signed under one
+fixture key with the first position-1 packet given to the observer as an internal
+capture.
+
+\begin{samepage}
+Matching its digest against \texttt{signedPacketSha256} hits for the
+original-proof replay and misses for the fresh-proof replay in the detailed export
+(which logs both digests), and misses in both the audit (which logs only position 0) and
+the feed (which logs no digests), whereas the bridge fixture varies the third handle to
+test tag collisions.\par
+\end{samepage}
+
+\begin{samepage}
+\textbf{Response projection and diagnosis.} Pairing six synthetic failure
+causes---testing both invalid-signature and out-of-order variants for tickets---produces
+identical HTTP 400 \texttt{not accepted} responses ending in LF under coarse replies
+versus distinct cause strings under fine replies. HTTPS exposes the five unsigned-body
+causes. Using an internal ticket
+copy where available, a diagnostic
+decision tree probing root, ticket, proof, and tick sequentially takes one to four
+checks for root, ticket, proof, and tick failures and four local checks plus one private
+confirmation each for conflict and duplicate rejections, totaling 18 local checks and 2
+private confirmations under coarse replies versus zero under fine replies.\par
+\end{samepage}
+
+\textbf{Dispatch and occupancy.} Modeling tick zero at time \(0\) with 10-quantum ticks
+via Python's \texttt{Random(83201)}, each Table~\ref{tab:model-retries} job draws an
+intent phase \(\phi\) from 1 through 5, an initial lane from 0 through 15, and five
+lane-age pairs (lane first, age uniform over 1, 2, 15, 31, 63, 127, 255, 511, 1023,
+16383, 32767, and 65535), reducing all lanes modulo \(q\) and tracking each lane's
+youngest age \(a_\ell\) at tick zero (\(W\) if absent) so lane \(\ell\) is busy at
+target tick \(k\) iff \(a_\ell+k<W\). Jobs reset this state independently with separate
+proof and service timelines.
+
+Inputs arrive at \(\phi-L\), completing the first proof at \(f=\phi-L+6\) for an
+admission check at \(c=\max(\phi,f)+1\) (stale if outside tick zero). Upon failure, the
+job retries on the successor lane: backup finishes at \(f+6\) and transmits at
+\(\max(10,f+6,c)\) targeting tick 1 (stale if checked outside tick 1), immediate
+transmits at \(c+6\), and batch transmits at the first multiple of 40 strictly exceeding
+\(c+6\), with immediate and batch targeting the tick checked one quantum after
+transmission and any failed retry terminating the job. Delay equals successful check
+time minus \(\phi\) among successful retries. Excess proofs count both failed
+submissions and unsent backups.
+
+\begin{samepage}
+In a separate budget fixture offering
+\StudyPressureOffered{} retries (one per tick from \(0\) to \(15\)), a cap of one per
+four-tick batch dispatches \StudyPressureAllowed{} retries, each remaining visible to
+that channel.\par
+\end{samepage}
+
+\textbf{Linkage counts.} Crossing \(\phi,o\in\{1,\ldots,5\}\) across 25 pairs with
+background arrivals at \(o,o+3,\ldots<40\) places the first check at \(\phi+1\) and
+subsequent sends at \(\phi+7\) (immediate), \(10\) (backup), and \(40\) (batch and
+independent), recording \((s-\phi,|\{z:\phi<z<s\}|)\) at send time \(s\), counting
+strictly intervening background arrivals. The fixture observer receives \(\phi\),
+\(s\), and the background arrival times as inputs to this statistic. For batch and
+independent sends, those inputs agree within every matched pair.
+
+\begin{center}
+\footnotesize
+\textit{Retry histogram. Intent-to-send delay, 25 matched pairs.}\par\smallskip
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Delay (quanta) & 35 & 36 & 37 & 38 & 39\\
+\midrule
+11 arrivals & 4 & 2 & 0 & 0 & 0\\
+12 arrivals & 1 & 3 & 5 & 4 & 3\\
+13 arrivals & 0 & 0 & 0 & 1 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+Immediate and backup each have support disjoint from independent sends, giving
+total variation one.

@@ -1,0 +1,74 @@
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{\begin{tikzpicture}[
+  font=\sffamily\fontsize{8.2}{9.4}\selectfont,
+  >=Stealth,
+  world/.style={rounded corners=3pt, draw=csfSlate!30, fill=csfSlateBg!55},
+  card/.style={
+    rounded corners=2.2pt, line width=0.8pt,
+    minimum width=1.78cm, minimum height=0.80cm, inner sep=1pt, align=center
+  },
+  acc/.style={card, draw=csfTeal, fill=csfTealBg},
+  rej/.style={card, draw=csfCrimson, fill=csfCrimsonBg, dashed},
+  export/.style={card, minimum width=2.18cm, inner xsep=3.5pt, draw=csfTeal!80, fill=white, text=csfTeal!85!black},
+  gap/.style={card, minimum width=2.18cm, inner xsep=3.5pt, draw=csfAmber!95!black, fill=white, text=csfAmber!85!black, dotted},
+  heading/.style={font=\sffamily\fontsize{8.2}{9.4}\selectfont\bfseries, anchor=base west, inner sep=0pt},
+  match/.style={<->, csfCrimson, line width=0.85pt},
+  tag/.style={text=csfCrimson, inner sep=1pt}
+]
+\def\leftTick{1.05}
+\def\middleTick{4.25}
+\def\rightTick{7.45}
+
+\begin{scope}[yshift=0.21cm]
+\draw[world] (-0.25,2.64) rectangle (8.75,5.03);
+\node[heading, text=csfNavy] at (0.00,4.67)
+  {World 0 \enspace $(A,A,A)$ \enspace {\mdseries\textcolor{csfCrimson}{Published rejection links accepts}}};
+
+\node[acc] (a0) at (\leftTick,3.19) {\textbf{tick $0$}\\accept ($A$)};
+\node[rej] (a1) at (\middleTick,3.19) {\textbf{tick $1$}\\reject ($A$)};
+\node[acc] (a2) at (\rightTick,3.19) {\textbf{tick $W$}\\accept ($A$)};
+\draw[match] (a0.east) -- node[tag, above=2pt] {$\tau_A(\lambda_0)$} (a1.west);
+\draw[match] (a1.east) -- node[tag, above=2pt] {$\tau_A(\lambda_1)$} (a2.west);
+
+\draw[csfTeal!85!black, line width=0.8pt, densely dotted]
+  (a0.north) .. controls (2.90,4.34) and (5.60,4.34) .. (a2.north);
+\node[text=csfTeal!85!black, inner sep=0pt] at (\middleTick,4.35)
+  {Disjoint endpoints (gap $=W$)};
+
+\end{scope}
+\draw[world] (-0.25,0.92) rectangle (8.75,2.70);
+\node[heading, text=csfNavy] at (0.00,2.38)
+  {World 1 \enspace $(A,A,B)$ \enspace {\mdseries\textcolor{csfTeal!85!black}{Second match absent}}};
+
+\node[acc] (b0) at (\leftTick,1.46) {\textbf{tick $0$}\\accept ($A$)};
+\node[rej] (b1) at (\middleTick,1.46) {\textbf{tick $1$}\\reject ($A$)};
+\node[acc] (b2) at (\rightTick,1.46) {\textbf{tick $W$}\\accept ($B$)};
+\draw[match] (b0.east) -- node[tag, above=2pt] {$\tau_A(\lambda_0)$} (b1.west);
+\draw[csfSlate, dashed, line width=0.9pt, shorten <=1pt, shorten >=1pt]
+  (b1.east) -- node[fill=csfSlateBg!55, text=csfSlate!90!black, inner sep=1pt]
+  (noMatch) {$\boldsymbol{\times}$} (b2.west);
+\node[above=3.5pt of noMatch, text=csfSlate, inner sep=0pt] {no match};
+
+\begin{scope}[yshift=-0.06cm]
+\draw[rounded corners=3pt, draw=csfAmber!70, fill=csfAmberBg!65]
+  (-0.25,-0.51) rectangle (8.75,0.84);
+\node[heading, text=csfAmber!85!black] at (0.00,0.55)
+  {Accepted-only export \enspace {\mdseries Computationally indistinguishable}};
+
+\node[export] at (1.18,0.00) {\textbf{Position 1}\\accept ($\boldsymbol{\tau}(0)$)};
+\node[gap] at (\middleTick,0.00) {\textbf{Position 2}\\gap only};
+\node[export] at (7.32,0.00) {\textbf{Position 3}\\accept ($\boldsymbol{\tau}(W)$)};
+
+\end{scope}
+\end{tikzpicture}}
+\par\vspace{2pt}\nointerlineskip
+\caption{The edges show representative matches for handle \(A\) on label
+\(\lambda_0\) (first accept and rejection) or \(\lambda_1\)
+(rejection and last accept). At \(b=1\), the final edge is absent
+under \((A,A,B)\), so Game~3's class extensions differ. The
+simulated audit rows and gap couple identically. The real exports
+are computationally indistinguishable up to the audit bound.}
+\label{fig:bridge}
+\vspace{-4pt}
+\end{figure}

@@ -1,0 +1,197 @@
+\begin{figure*}[!b]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  >=Stealth,
+  ptitle/.style={font=\sffamily\small\bfseries, text=csfNavy, anchor=base west, inner sep=0pt},
+  pairlabel/.style={
+    draw=#1!65, text=#1!85!black, solid, line width=0.45pt, rounded corners=2pt,
+    inner xsep=4pt, inner ysep=2pt, font=\sffamily\fontsize{8}{9.2}\selectfont\bfseries
+  },
+  pill/.style={
+    draw=#1, fill=#1!12, text=#1!85!black,
+    rounded corners=2pt, inner xsep=1.25pt, inner ysep=1.65pt,
+    font=\sffamily\fontsize{7.5}{8.6}\selectfont, minimum width=1.16cm, minimum height=0.37cm, align=center
+  },
+  pillhi/.style={
+    draw=#1, line width=1.1pt, fill=#1!24, text=#1!75!black,
+    rounded corners=2pt, inner xsep=1.25pt, inner ysep=1.65pt,
+    font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, minimum width=1.16cm, minimum height=0.37cm, align=center
+  },
+  pillmuted/.style={
+    draw=csfSlate!40, fill=csfSlateBg, text=csfSlate!85,
+    rounded corners=2pt, inner xsep=1.25pt, inner ysep=1.65pt,
+    font=\sffamily\fontsize{7.5}{8.6}\selectfont, minimum width=1.16cm, minimum height=0.37cm, align=center
+  }
+]
+\def\panelTop{5.15}
+\def\panelBottom{-0.77}
+\def\headerBase{4.74}
+\def\barTop{4.61}
+\def\barBottom{4.24}
+\def\barCenter{4.43}
+\def\tickTop{3.58}
+\def\tickBottom{1.38}
+
+\begin{scope}[xshift=0cm, yshift=0cm]
+  \draw[rounded corners=4pt, draw=csfSlate!28, fill=csfSlateBg!40] (-0.56,\panelBottom) rectangle (7.45,\panelTop);
+  \node[ptitle] at (-0.02,\headerBase) {(a) Cross-cut conflict staircase ($W=4$)};
+
+  \draw[fill=csfNavyBg, draw=csfNavy!55, rounded corners=1.5pt] (0.05,\barBottom) rectangle (3.55,\barTop);
+  \draw[fill=csfNavyBg, draw=csfNavy!55, rounded corners=1.5pt] (3.70,\barBottom) rectangle (7.20,\barTop);
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy] at (1.80,\barCenter) {Block $b$ ($q$ accepts)};
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy] at (5.45,\barCenter) {Block $b{+}1$ ($q$ accepts)};
+  \draw[dashed, csfCrimson, line width=0.9pt] (3.625,4.19) -- (3.625,\barTop);
+  \draw[fill=csfCrimsonBg, draw=csfCrimson, line width=0.8pt, rounded corners=1.5pt] (0.76,3.66) rectangle (6.49,4.19);
+  \node[font=\sffamily\fontsize{9.5}{10.5}\selectfont\bfseries, text=csfCrimson] at (3.625,3.925) {Epoch reset allows a $2q$ burst};
+
+  \def\gx{1.48}
+  \def\gy{0.03}
+  \def\cw{1.05}
+  \def\ch{0.63}
+
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy] at (\gx + 2*\cw, \gy + 4*\ch + 0.75) {Block $b{+}1$ offset $y$};
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy, rotate=90] at (-0.22, \gy + 2*\ch) {Block $b$ offset $x$};
+
+  \foreach \y/\yb in {0/00, 1/01, 2/10, 3/11} {
+    \node[font=\sffamily\fontsize{8}{9}\selectfont, text=csfSlate!80!black,
+          align=center, inner sep=0pt, anchor=south]
+      at (\gx + \y*\cw + 0.5*\cw, \gy + 4*\ch + 0.09) {$y{=}\y$\\[-1pt]\texttt{\yb}};
+  }
+  \foreach \x/\xb in {0/00, 1/01, 2/10, 3/11} {
+    \pgfmathsetmacro{\ry}{\gy + (3-\x)*\ch + 0.5*\ch}
+    \node[font=\sffamily\fontsize{8}{9.2}\selectfont, text=csfSlate!80!black, anchor=east] at (\gx - 0.10, \ry) {$x{=}\x$ \texttt{\xb}};
+  }
+
+  \foreach \x in {0,1,2,3} {
+    \foreach \y in {0,1,2,3} {
+      \pgfmathsetmacro{\cx}{\gx + \y*\cw}
+      \pgfmathsetmacro{\cy}{\gy + (3-\x)*\ch}
+      \draw[draw=csfSlate!25, fill=white] (\cx, \cy) rectangle (\cx+\cw, \cy+\ch);
+      \ifnum\x=\y
+        \node[font=\sffamily\footnotesize, text=csfSlate!95!black] at (\cx+0.5*\cw, \cy+0.5*\ch) {$\varnothing$};
+      \else
+        \ifnum\x<\y
+          \node[font=\sffamily\footnotesize, text=csfSlate] at (\cx+0.5*\cw, \cy+0.5*\ch) {$\varnothing$};
+        \fi
+      \fi
+    }
+  }
+
+  \draw[fill=csfAmber!22, draw=csfAmber, line width=1.0pt, rounded corners=1.5pt]
+    (\gx+0.04, \gy+2*\ch+0.04) rectangle (\gx+\cw-0.04, \gy+3*\ch-0.04);
+  \node[font=\sffamily\footnotesize\bfseries, text=csfAmber!85!black] at (\gx+0.5*\cw, \gy+2.5*\ch) {$\lambda_{0,0}$};
+
+  \draw[fill=csfTeal!18, draw=csfTeal, line width=1.1pt, rounded corners=1.8pt]
+    (\gx+0.04, \gy+0.04) rectangle (\gx+2*\cw-0.04, \gy+2*\ch-0.04);
+  \draw[csfTeal!95!black, line width=0.85pt, dashed, rounded corners=1pt]
+    (\gx+\cw+0.14, \gy+0.14) rectangle (\gx+2*\cw-0.14, \gy+\ch-0.14);
+  \node[font=\sffamily\footnotesize\bfseries, text=csfTeal!85!black] at (\gx+\cw, \gy+1.48*\ch) {$\lambda_{1,0}$ ($2{\times}2$)};
+  \node[font=\sffamily\scriptsize, text=csfTeal!90!black] at (\gx+1.5*\cw, \gy+0.5*\ch) {$\blacktriangle$};
+  \node[pairlabel=csfTeal, fill=csfTealBg, outer sep=0pt]
+    (gapTwo) at (\gx+1.5*\cw,-0.40) {gap 2};
+  \draw[csfTeal, line width=0.7pt]
+    (\gx+1.5*\cw,\gy+0.04) -- (gapTwo.north);
+
+  \draw[fill=csfPurple!18, draw=csfPurple, line width=1.0pt, rounded corners=1.5pt]
+    (\gx+2*\cw+0.04, \gy+0.04) rectangle (\gx+3*\cw-0.04, \gy+\ch-0.04);
+  \node[font=\sffamily\footnotesize\bfseries, text=csfPurple!85!black] at (\gx+2.5*\cw, \gy+0.5*\ch) {$\lambda_{0,1}$};
+
+  \draw[csfCrimson, line width=0.95pt, dashed, rounded corners=1pt]
+    (\gx+3*\cw+0.06, \gy+0.06) rectangle (\gx+4*\cw-0.06, \gy+\ch-0.06);
+  \node[text=csfCrimson, inner sep=0pt, font=\sffamily\scriptsize]
+    at (\gx+3.76*\cw,\gy+0.67*\ch) {$\times$};
+
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont, text=csfSlate, align=left, anchor=north west] at (5.85,2.55) {\textbf{Colored:}\\
+    gap $< W$\\
+    (conflict)\\[8pt]
+    \textbf{White ($\varnothing$):}\\
+    gap $\ge W$\\
+    (disjoint)
+  };
+\end{scope}
+
+\begin{scope}[xshift=7.90cm, yshift=0cm]
+  \draw[rounded corners=4pt, draw=csfSlate!28, fill=csfSlateBg!40] (-0.25,\panelBottom) rectangle (12.15,\panelTop);
+  \node[ptitle] at (0.08,\headerBase) {(b) Direct Dyadic schedule $L(t)$ ($K = 1{+}\log_2 4 = 3$ labels/tick)};
+
+  \draw[rounded corners=2pt, fill=csfNavyBg, draw=csfNavy!50] (0.05,\barBottom) rectangle (5.72,\barTop);
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy] at (2.885,\barCenter) {Block $b$ \ ($4b{+}0 \ldots 4b{+}3$)};
+
+  \draw[rounded corners=2pt, fill=csfNavyBg, draw=csfNavy!50] (6.18,\barBottom) rectangle (11.85,\barTop);
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy] at (9.015,\barCenter) {Block $b{+}1$ \ ($4b{+}4 \ldots 4b{+}7$)};
+
+  \draw[dashed, csfNavy!80, line width=1.0pt] (5.95,\tickBottom) -- (5.95,3.62);
+  \draw[dashed, csfNavy!80, line width=1.0pt] (5.95,4.08) -- (5.95,\barTop);
+  \node[fill=white, draw=csfNavy!35, rounded corners=1.2pt, inner xsep=3pt, inner ysep=1pt,
+        font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy] at (5.95,3.90) {cut $b{+}1$};
+
+  \foreach \id/\lbl/\bits/\xpos in {
+    x0/{$x{=}0$}/{00}/0.74, x1/{$x{=}1$}/{01}/2.17, x2/{$x{=}2$}/{10}/3.60, x3/{$x{=}3$}/{11}/5.03,
+    y0/{$y{=}0$}/{00}/6.87, y1/{$y{=}1$}/{01}/8.30, y2/{$y{=}2$}/{10}/9.73, y3/{$y{=}3$}/{11}/11.16} {
+    \coordinate (tick-\id) at (\xpos,0);
+    \draw[rounded corners=2.2pt, draw=csfSlate!24, fill=white] (\xpos-0.67,\tickBottom) rectangle (\xpos+0.67,\tickTop);
+    \node[font=\sffamily\footnotesize\bfseries, text=csfNavy] at (\xpos, 3.36) {\lbl};
+    \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont, text=csfSlate] at (\xpos, 3.13) {\texttt{\bits}};
+  }
+
+  \draw[rounded corners=2.2pt, draw=csfTeal, line width=1.05pt] (5.03-0.67,\tickBottom) rectangle (5.03+0.67,\tickTop);
+  \draw[rounded corners=2.2pt, draw=csfTeal, line width=1.05pt] (8.30-0.67,\tickBottom) rectangle (8.30+0.67,\tickTop);
+  \draw[rounded corners=2.2pt, draw=csfCrimson!85, line width=0.95pt, dashed] (11.16-0.67,\tickBottom) rectangle (11.16+0.67,\tickTop);
+  \node[text=csfTeal, inner sep=0pt, font=\sffamily\scriptsize] at (4.55,3.36) {$\blacktriangle$};
+  \node[text=csfTeal, inner sep=0pt, font=\sffamily\scriptsize] at (7.82,3.36) {$\blacktriangle$};
+  \node[text=csfCrimson, inner sep=0pt, font=\sffamily\scriptsize] at (11.64,3.36) {$\times$};
+
+  \foreach \xpos in {0.74, 2.17, 3.60, 5.03} {
+    \node[pill=csfNavy] at (\xpos, 2.78) {$\mathrm{blk}\,b$};
+  }
+  \foreach \xpos in {6.87, 8.30, 9.73, 11.16} {
+    \node[pill=csfNavy] at (\xpos, 2.78) {$\mathrm{blk}\,b{+}1$};
+  }
+
+  \node[pillmuted] at (0.74, 2.24) {$b{:}(1,0)$};
+  \node[pillmuted] at (2.17, 2.24) {$b{:}(1,0)$};
+  \node[pill=csfTeal] at (3.60, 2.24) {$\lambda_{1,0}$};
+  \node[pillhi=csfTeal] at (5.03, 2.24) {$\lambda_{1,0}$};
+  \node[pill=csfTeal] at (6.87, 2.24) {$\lambda_{1,0}$};
+  \node[pillhi=csfTeal] at (8.30, 2.24) {$\lambda_{1,0}$};
+  \node[pillmuted, inner xsep=4pt] at (9.73, 2.24) {\scalebox{.82}[1]{$b{+}2{:}(1{,}0)$}};
+  \node[pillmuted, inner xsep=4pt] at (11.16, 2.24) {\scalebox{.82}[1]{$b{+}2{:}(1{,}0)$}};
+
+  \node[pillmuted] at (0.74, 1.70) {$b{:}(0,0)$};
+  \node[pill=csfAmber] at (2.17, 1.70) {$\lambda_{0,0}$};
+  \node[pillmuted] at (3.60, 1.70) {$b{:}(0,1)$};
+  \node[pill=csfPurple] at (5.03, 1.70) {$\lambda_{0,1}$};
+  \node[pill=csfAmber] at (6.87, 1.70) {$\lambda_{0,0}$};
+  \node[pillmuted, inner xsep=4pt] at (8.30, 1.70) {\scalebox{.82}[1]{$b{+}2{:}(0{,}0)$}};
+  \node[pill=csfPurple] at (9.73, 1.70) {$\lambda_{0,1}$};
+  \node[pillmuted, inner xsep=4pt] at (11.16, 1.70) {\scalebox{.82}[1]{$b{+}2{:}(0{,}1)$}};
+
+  \coordinate (matchedStart) at ($(tick-x3)+(0.25,\tickBottom)$);
+  \coordinate (disjointStart) at ($(tick-x3)+(-0.50,\tickBottom)$);
+  \coordinate (matchedEnd) at ($(tick-y1)+(0,\tickBottom)$);
+  \coordinate (disjointEnd) at ($(tick-y3)+(0,\tickBottom)$);
+  \coordinate (matchLane) at (0,0.96);
+  \coordinate (disjointLane) at (0,-0.08);
+
+  \draw[<->, csfTeal, line width=0.95pt, rounded corners=2pt, shorten <=0.2pt, shorten >=0.2pt]
+    (matchedStart) -- (matchedStart |- matchLane) --
+    node[pairlabel=csfTeal, fill=csfTealBg, below=2pt] {$\blacktriangle$ Gap $2<W$: match on $\lambda_{1,0}$}
+    (matchedEnd |- matchLane) -- (matchedEnd);
+
+  \draw[<->, csfCrimson, dashed, line width=0.9pt, rounded corners=2pt, shorten <=0.2pt, shorten >=0.2pt]
+    (disjointStart) -- (disjointStart |- disjointLane) --
+    node[pairlabel=csfCrimson, fill=csfCrimsonBg, below=5pt] {$\times$ Gap $4=W$: disjoint}
+    (disjointEnd |- disjointLane) -- (disjointEnd);
+
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont, text=csfSlate, align=left, anchor=west] at (0.05, 0.56) {$\lambda_{j,p} \equiv (\mathrm{bdry},\,b{+}1,\,j,\,p)$\\[3pt]
+    Tags: $\tau_i = F_s(\sigma,\ell,L(t)_i)$
+  };
+\end{scope}
+
+\end{tikzpicture}}
+\par\vspace{2pt}\nointerlineskip
+\caption{Exact rolling conflicts and Direct Dyadic at $W=4$. \textbf{(a)}~An epoch reset permits a $2q$ burst across boundary $b{+}1$. Three boundary labels $\lambda_{1,0}, \lambda_{0,0}, \lambda_{0,1}$ tile the conflict pairs ($x>y$), leaving the label sets disjoint for $x\le y$. \textbf{(b)}~Each tick carries three labels. The shorthand $\mathrm{blk}\,b$ denotes $(\mathrm{block},b)$. For boundary $c$, $c{:}(j,p)$ denotes $(\mathrm{boundary},c,j,p)$ for bit~$j$ and prefix~$p$. Offsets $x=3$ and $y=1$ (gap~$2$) share $\lambda_{1,0}$. Offsets $x=3$ and $y=3$ (gap~$4=W$) \mbox{share no label}.}
+\label{fig:dyadic-schedule}
+\vspace{-5pt}
+\end{figure*}
