@@ -51,7 +51,8 @@
   \def\ch{0.63}
 
   \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy] at (\gx + 2*\cw, \gy + 4*\ch + 0.75) {Block $b{+}1$ offset $y$};
-  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy, rotate=90] at (-0.22, \gy + 2*\ch) {Block $b$ offset $x$};
+  \node[font=\sffamily\fontsize{7.5}{8.6}\selectfont\bfseries, text=csfNavy,
+        anchor=east, inner sep=0pt] at (\gx + 0.04, \gy + 4*\ch + 0.19) {Block $b$ offset $x$};
 
   \foreach \y/\yb in {0/00, 1/01, 2/10, 3/11} {
     \node[font=\sffamily\fontsize{8}{9}\selectfont, text=csfSlate!80!black,

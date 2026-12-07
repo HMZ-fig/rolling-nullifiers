@@ -54,21 +54,20 @@
 \draw[rounded corners=3pt, draw=csfAmber!70, fill=csfAmberBg!65]
   (-0.25,-0.51) rectangle (8.75,0.84);
 \node[heading, text=csfAmber!85!black] at (0.00,0.55)
-  {Accepted-only export \enspace {\mdseries Computationally indistinguishable}};
+  {Checked audit (Game~2) \enspace {\mdseries Rows on success}};
 
-\node[export] at (1.18,0.00) {\textbf{Position 1}\\accept ($\boldsymbol{\tau}(0)$)};
-\node[gap] at (\middleTick,0.00) {\textbf{Position 2}\\gap only};
-\node[export] at (7.32,0.00) {\textbf{Position 3}\\accept ($\boldsymbol{\tau}(W)$)};
+\node[export] at (1.18,0.00) {\textbf{Position 0}\\accept ($\boldsymbol{\tau}(0)$)};
+\node[gap] at (\middleTick,0.00) {\textbf{Position 1}\\gap only};
+\node[export] at (7.32,0.00) {\textbf{Position 2}\\accept ($\boldsymbol{\tau}(W)$)};
 
 \end{scope}
 \end{tikzpicture}}
 \par\vspace{2pt}\nointerlineskip
-\caption{The edges show representative matches for handle \(A\) on label
-\(\lambda_0\) (first accept and rejection) or \(\lambda_1\)
-(rejection and last accept). At \(b=1\), the final edge is absent
-under \((A,A,B)\), so Game~3's class extensions differ. The
-simulated audit rows and gap couple identically. The real exports
-are computationally indistinguishable up to the audit bound.}
+\caption{Symbolic rejection bridge with one eligible root, one scope and lane,
+and no controls. The WAL gap gives its position. The Game~2 plan also gives
+its tick and remains public on \(\bot\). At the third class check, Game~3 stops
+before rendering. Applying the checked comparison to this trace requires the
+mixed-history replay premises in Section~\ref{sec:privacy}.}
 \label{fig:bridge}
 \vspace{-4pt}
 \end{figure}

@@ -16,7 +16,7 @@
   title/.style={font=\sffamily\footnotesize\bfseries, text=csfNavy},
   flow/.style={->, line width=0.8pt}
 ]
-\def\topEdge{5.39}
+\def\topEdge{5.55}
 \def\bottomEdge{-0.19}
 \def\proofRow{4.16}
 \def\auditRow{1.92}
@@ -44,14 +44,13 @@
 \def\walletPortClearance{0.18}
 \draw[rounded corners=4pt, csfNavy!65, line width=0.8pt]
   (5.88,{\proofRow+\walletPortClearance}) -- (5.88,\topEdge) -- (15.22,\topEdge) --
-  (15.22,{\proofRow+\portClearance})
-  (15.22,{\proofRow-\portClearance}) -- (15.22,{\auditRow+\portClearance})
+  (15.22,{\auditRow+\portClearance})
   (15.22,{\auditRow-\portClearance}) -- (15.22,{\feedRow+\portClearance})
   (15.22,{\feedRow-\portClearance}) -- (15.22,\bottomEdge) -- (5.88,\bottomEdge) --
   (5.88,{\proofRow-\walletPortClearance});
-\node[title, anchor=base west, inner sep=0pt] at (6.12,5.08) {Serialized Admission Relay};
+\node[title, anchor=base west, inner sep=0pt] at (6.12,5.24) {Serialized Admission Relay};
 \node[text=csfSlate, anchor=base east, inner sep=0pt]
-  at (14.96,5.08) {Signed $(R,t)$ in the abstract model};
+  at (14.96,5.24) {Signed $(R,t)$ in the abstract model};
 
 \node[stage=csfNavy, draw=csfNavy!75, text width=2.59cm, minimum height=1.48cm]
   (ingress) at (7.81,\proofRow) {\textcolor{csfNavy}{\textbf{\footnotesize Ingress}}\\[2pt]
@@ -63,6 +62,7 @@
 \node[stage=csfTeal, text width=3.76cm, minimum height=1.48cm]
   (verif) at (12.87,\proofRow) {\textcolor{csfTeal!85!black}{\textbf{\footnotesize Ordered Verifier}}\\[2pt]
   $\mathrm{Eligible}(E,R,t)\land d\notin D$\\
+  $\chi=H_{\rm msg}(M,n)$\\
   $\mathrm{Verify}_{\rm vk}(x,\pi)$\\
   $\{\tau_i\}_i\cap A_t=\varnothing$ \quad ($u>t-W$)
 };
@@ -76,56 +76,54 @@
 \node[stage=csfSlate, text width=3.76cm, minimum height=0.68cm]
   (outbox) at (12.87,\feedRow) {\textcolor{csfNavy}{\textbf{Accepted payload outbox}}};
 
-\draw[flow, csfNavy] (ingress.east) -- node[above=1pt] {$(j,B)$} (verif.west);
+\draw[flow, csfNavy] (ingress.east) -- node[above=1pt] {$M,n,(j,B)$} (verif.west);
 \draw[flow, csfTeal!85!black] (verif.south) --
   node[right=2pt] {decision} (verif.south |- wal.north);
 \draw[flow, csfAmber!90!black, dashed] (ingress.south |- wal.north) --
   node[left=2pt] {$t_0,j_0$} (ingress.south);
 \draw[flow, csfSlate] (outbox.north |- wal.south) -- (outbox.north);
 
-\draw[flow, csfNavy, dashed] (reg.east) --
-  node[above=1pt] {root updates} (reg.east -| {5.88,0});
+\node[card=csfNavy, align=center, inner xsep=2pt, inner ysep=2pt,
+      outer sep=0pt, font=\sffamily\scriptsize, text=csfNavy]
+  (controller) at (4.77,4.87) {\textbf{Trusted}\\[-1pt]\textbf{controller}\\[1pt]Signs update};
+\draw[flow, csfNavy, dashed] (controller.east) -- (controller.east -| {5.88,0});
 \coordinate (walletTurn) at (4.47,\proofRow);
 \draw[flow, csfTeal] (wallet.east) -- (wallet.east -| walletTurn) --
   node[right=4pt, inner sep=0pt, text=csfTeal!85!black] {$(M,n,B)$}
   (walletTurn) -- (ingress.west);
 
-\node[observer=csfCrimson, minimum height=2.38cm, outer sep=0pt]
-  (active) at (19.65,\proofRow) {\textcolor{csfCrimson!90!black}{\textbf{\footnotesize Guarded Active View (Game 3)}}\\[3pt]
-  \textbf{Paired driver} checks both stores\\
-  and private descriptors\\[2pt]
-  Release selected replies, positions,\\
-  and honest bodies if the gate passes\\
-  \texttt{STOP} exposes only a marker
+\node[observer=csfCrimson, densely dashdotted, minimum height=2.38cm, outer sep=0pt]
+  (active) at (19.65,\proofRow) {\textcolor{csfCrimson!90!black}{\textbf{\footnotesize Counterfactual Wrapper (Game 3)}}\\[3pt]
+  Exactly one fails $\to$ \texttt{STOP}\\
+  Both fail $\to$ selected coarse result\\
+  Both pass $\to$ private guards\\[2pt]
+  Selected replies and positions\\
+  Honest bodies, including rejects
 };
 
 \node[observer=csfAmber, minimum height=1.22cm, outer sep=0pt]
-  (audit) at (19.65,\auditRow) {\textcolor{csfAmber!85!black}{\textbf{\footnotesize Audit Export (Game 2)}}\\[2pt]
-  Accepted rows $(j,t,d,\boldsymbol{\tau},M,H)$\\
-  Position-only gaps for rejections
+  (audit) at (19.65,\auditRow) {\textcolor{csfAmber!85!black}{\textbf{\footnotesize Checked Audit (Game 2)}}\\[2pt]
+  Public pre-setup plan and setup\\
+  Checked controls and rows or $\bot$
 };
 
 \node[observer=csfSlate, minimum height=1.24cm, outer sep=0pt]
-  (feed) at (19.65,\feedRow) {\textcolor{csfNavy}{\textbf{\footnotesize Public Feed (Theorem~\ref{thm:passive-feed})}}\\[2pt]
+  (feed) at (19.65,\feedRow) {\textcolor{csfNavy}{\textbf{\footnotesize Public Feed}}\\[2pt]
   $(\mathrm{ID},\,M,\,\text{bucket})$ in commit order\\
-  No tags or gaps
+  Completed view in Thm.~\ref{thm:passive-feed}
 };
 
-\draw[flow, csfCrimson!90!black, dashed] (verif.east) -- node[above=2pt, pos=.57, inner xsep=0pt, font=\sffamily\scriptsize] {game replay} (active.west);
-\draw[flow, csfAmber!90!black] (wal.east) -- node[above=2pt, pos=.57, inner xsep=0pt, font=\sffamily\scriptsize] {WAL export} (audit.west);
+\draw[flow, csfAmber!90!black, dashed] (wal.east) -- node[above=2pt, pos=.57, inner xsep=0pt, font=\sffamily\scriptsize] {row format} (audit.west);
 \draw[flow, csfSlate] (outbox.east) -- node[above=1pt] {outbox} (feed.west);
 
 \end{tikzpicture}}
 \par\vspace{2pt}\nointerlineskip
-\caption{Precomputed admission and the three observer views. The signed root
-and tick belong to the abstract model. The staged harness signs root and scope
-with a registrar key and stages the tick and lane separately.
-In an audit row, $j$ is the order position, $t$ the admission tick,
-$d$ the prelude identifier, $\boldsymbol{\tau}$ the tags, $M$ the
-payload, and $H$ the SHA-256 digest of the signed packet. A feed row
-carries an opaque ID, the payload, and bucket $\lfloor t/W\rfloor$.
-Visible rejected tags can bridge windows (Proposition~\ref{prop:bridge}).
-The Game~3 driver can stop before exposing such a link.}
+\caption{Precomputed admission and observer projections. The staged harness
+signs root and scope with a registrar key and stages tick and lane separately.
+The trusted controller signs root updates with the store's order key.
+The dashed WAL arrow identifies the shared row format. Game~2 checks its
+pre-setup plan by replay. A trusted two-store driver releases the selected Game~3 prefix. The outbox supplies the staged feed. Section~\ref{sec:privacy}
+states the premises.}
 \label{fig:architecture}
 \vspace{-5pt}
 \end{figure*}

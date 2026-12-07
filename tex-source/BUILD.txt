@@ -30,9 +30,15 @@ hash is the definitive check after regenerating a format.
 Copy this entire directory into an empty build directory, keeping the
 relative directory structure. Run the following three passes there.
 
-    pdflatex rolling-csf.tex
-    pdflatex rolling-csf.tex
-    pdflatex rolling-csf.tex
+    pdflatex -interaction=nonstopmode rolling-csf.tex
+    pdflatex -interaction=nonstopmode rolling-csf.tex
+    pdflatex -interaction=nonstopmode rolling-csf.tex
+
+The manuscript sets PDF 1.5, stream compression level 9, object compression
+level 0, and three decimal places for PDF coordinates. It suppresses PDF
+dates, the trailer ID, and pdfTeX's optional document information. Use the
+distribution's standard setup with no per-build config or environment
+overrides.
 
 In a source-only technical package, inspect the final log and build again
 in a separate empty directory with the same engine and inputs. Compare the
@@ -48,6 +54,8 @@ the distribution's language.dat.lua and rebuild the LuaLaTeX format
 if needed. The final logs should have no LaTeX warnings or overfull or
 underfull boxes. Byte identity is checked on the canonical pdfLaTeX build.
 
+MiKTeX XeLaTeX and LuaLaTeX use the distribution's initialized font maps.
+
 On TeX Live, ensure that kpsewhich resolves ptmr7t.tfm, utmr8a.pfb and
 msam10.pfb. The included map uses the legacy URW Type 1 file names.
 Install the matching Type 1 fonts before building. If the default map
@@ -58,5 +66,3 @@ for XeTeX, run the normal XeLaTeX passes with -no-pdf, then run:
 
     xdvipdfmx -f rolling-fonts.map -o rolling-csf.pdf rolling-csf.xdv
 
-The local map also gives LuaLaTeX the AMS symbol and legacy Type 1 entries.
-Run these steps in each clean build directory.
