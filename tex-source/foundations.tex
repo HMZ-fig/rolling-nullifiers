@@ -4,44 +4,46 @@
 \subsection{From a rolling rule to a graph cover}
 \label{sec:fixed-label}
 
-Ordering requests by integer tick \(t\) and breaking ties by sequence number, the relay
-treats an earlier acceptance at tick \(u\) as live at \(t\) precisely when \(u>t-W\).
-
-Each credential seed has \(q\) lanes within a scope. The relay admits at most one
-request per lane in \((t-W,t]\).
+When requests are ordered by integer tick \(t\) with ties broken by sequence
+number, the relay considers an earlier acceptance at tick \(u\) live at tick
+\(t\) just when \(u>t-W\). Each credential seed has \(q\) lanes within a given
+scope, and the relay accepts at most one request per lane inside \((t-W,t]\).
 
 \begin{samepage}
-With seed, scope, and lane fixed, we derive a set \(L(t)\) of at most \(K\) labels from
-\(t\) and fixed public parameters so that labels overlap while an earlier use is live
-and remain disjoint once it expires:
+Fixing the seed, scope, and lane, we construct a set \(L(t)\) of at most \(K\)
+labels from \(t\) and fixed public parameters so that labels overlap while a
+prior acceptance remains live and become disjoint once it expires:
 \begin{equation}\label{eq:exact-schedule}
 L(t)\cap L(u)\ne\varnothing \quad\Longleftrightarrow\quad |t-u|<W .
 \end{equation}\par
 \end{samepage}
-\noindent Both directions of \eqref{eq:exact-schedule} matter when the relay matches wallet tags
-against its live index and an auditor keeps those same tags. Consider two otherwise
-admissible single-lane uses with distinct nonces and no other requests. At a gap below
-\(W\), disjoint label sets would let the second pass the conflict test.\par
-\begin{samepage}
-At separation \(W\) or greater, the first has already expired and both can pass, yet a shared label
-would create a tag match in the same-seed world of Game~2. Over a tag field \(\mathbb
-F_r\), two rows from distinct seeds with at most \(K\) tags each collide with
-probability at most \(K^2/r\) under independent ideal tag functions. Enforcing both the
-conflict check and historical tag separation therefore requires (1) at the label level,
-free of accidental field collisions.\par
-\end{samepage}
+\noindent Both directions of \eqref{eq:exact-schedule} matter whenever the relay
+checks wallet tags against its live index while an auditor retains those same
+tags. Suppose two otherwise valid single-lane requests carry distinct nonces
+with no intervening traffic. If the label sets were disjoint at a gap smaller
+than \(W\), the second request could slip past the conflict check; conversely,
+if a label were shared at separation \(W\) or more---after the first request
+has already expired and both should be allowed---it would induce a tag match in
+Game~2's same-seed world. Over a tag field \(\mathbb F_r\), two rows from
+distinct seeds with at most \(K\) tags apiece collide with probability at most
+\(K^2/r\) under independent ideal tag functions. Satisfying both conflict
+enforcement and historical tag separation therefore calls for
+\eqref{eq:exact-schedule} at the label level without accidental field
+collisions.
 
-Joining distinct ticks at distance at most \(W-1\) pairs all ticks that must share a
-label, turning \(N\) consecutive ticks into the path power \(P_N^{W-1}\). Javadi et al.'s
-local clique cover \cite{javadi} captures this assignment: each label forms a clique,
-the cliques cover all edges, and the local load \(\max_t |L(t)|\) is the peak number of
-client-supplied equality fields. Conversely, assigning a label to each clique and adding singletons for
-isolated ticks---since same-tick repeats require nonempty sets---yields a valid cover.
-Covers can depend on the horizon. Fixing their label sets independently of admission
-lets the wallet prove as soon as its other inputs are set and leaves the relay a
-hash-table membership test per tag. Historical separation is what supplies the
-disjointness condition for the cover; a separate proximity predicate or a state token
-changes the resource being counted.
+Connecting distinct ticks within distance \(W-1\) pairs every pair of ticks
+that must share a label, turning \(N\) consecutive ticks into the path power
+\(P_N^{W-1}\). Javadi et al.'s notion of a local clique cover \cite{javadi}
+models this structure directly: each label corresponds to a clique, the cliques
+cover all edges, and the local load \(\max_t |L(t)|\) equals the maximum number
+of client-supplied equality fields. Conversely, assigning a label to each
+clique and adding singletons for isolated ticks---since same-tick repeats
+require nonempty sets---produces a valid cover. Because covers may depend on
+the horizon, fixing label sets independently of admission lets a wallet prove
+as soon as its remaining inputs are ready and reduces the relay's check to a
+hash-table lookup per tag. Historical separation supplies the disjointness
+requirement for the cover, whereas a separate proximity test or state token
+alters the underlying resource being counted.
 
 \input{figures/fig-dyadic-schedule}
 
@@ -64,201 +66,207 @@ If \(W=2^m\) and \(K\le m\) on these \(MW\) ticks, then \(2M\le Wm\).
 \end{coverthm}
 \end{samepage}
 
-\textit{Proof.} Figure~\ref{fig:all-cuts-proof} outlines the double-counting argument.
-At a full cut having at least \(W\) ticks on each side, take the nearest \(W\) ticks on
-either side and index them in increasing time order. Count one occurrence per label and
-per tick.
+\textit{Proof.} Figure~\ref{fig:all-cuts-proof} summarizes the double-counting
+argument. At any full cut that has at least \(W\) ticks on each side, select
+the nearest \(W\) ticks on both sides and index them in increasing
+chronological order, counting one occurrence per label and per tick.
 
-Let \(A_i\) and \(B_i\) denote the labels at left and right offset \(i\),
-respectively, that appear on both sides of the cut, and set \(d_i=|A_i|+|B_i|\). Equal
-offsets sit \(W\) ticks apart, so \(A_i\cap B_i=\nobreak\varnothing\); for \(i>j\), left offset
-\(i\) lies within fewer than \(W\) ticks of right offset \(j\), ensuring \(A_i\cap
-B_j\ne\nobreak\varnothing\). Assigning each label an independent fair bit, let \(E_i\) be the
-event that \(A_i\) is all zero and \(B_i\) is all one, which has probability
-\(2^{-d_i}\). Because any label in \(A_i\cap B_j\) for \(i>j\) would require opposite
-bits for \(E_i\) and \(E_j\) to hold simultaneously, the events \(E_0, \dots, E_{W-1}\)
-are pairwise disjoint, giving the bipartite cover bound \(\sum_i2^{-d_i}\le\nobreak 1\)
-\cite{alon}. Multiplying by \(2^K\) and applying \(2^x\ge 1+x\) for integer \({x=K-d_i}\)
-yields
+Let \(A_i\) and \(B_i\) be the labels at left and right offset \(i\),
+respectively, that occur on both sides of the cut, and write
+\(d_i=|A_i|+|B_i|\). Equal offsets are \(W\) ticks apart, so
+\(A_i\cap B_i=\nobreak\varnothing\); for \(i>j\), left offset \(i\) is fewer
+than \(W\) ticks from right offset \(j\), so
+\(A_i\cap B_j\ne\nobreak\varnothing\). Assigning each label an independent fair
+bit, let \(E_i\) be the event that \(A_i\) is all zero and \(B_i\) is all one,
+which occurs with probability \(2^{-d_i}\).
+
+Because any label in \(A_i\cap B_j\) for \(i>j\) would need opposite bits for
+both \(E_i\) and \(E_j\) to hold, the events \(E_0,\dots,E_{W-1}\) are pairwise
+disjoint. This yields the bipartite cover inequality
+\(\sum_i 2^{-d_i}\le\nobreak 1\) \cite{alon}. Multiplying through by \(2^K\)
+and using \(2^x\ge 1+x\) for integer \({x=K-d_i}\) gives
 \[
 \sum_i d_i \ge W(1+K)-2^K.
 \]
-Since each label spans at most \(W-1\) cuts, each of its occurrences is counted at most
-\(W-1\) times, while the \(N\) ticks provide at most \(NK\) occurrences.
+Each label spans at most \(W-1\) cuts, so each of its occurrences is counted at
+most \(W-1\) times, while the \(N\) ticks supply at most \(NK\) occurrences in
+total. Summing demand over all \(N-2W+1\) full cuts and bounding it by the
+supply ceiling \((W-1)NK\) yields \eqref{eq:cuts}.
 
-\begin{samepage}
-\noindent Summing demand across all \(N-2W+1\) full cuts and comparing against the supply cap \((W-1)NK\) gives
-\eqref{eq:cuts}.\par
-\end{samepage}
-
-For the aligned bound, count only the \(M-1\) block boundaries. Each label crosses
-at most one. A block's endpoints share a label confined to that block.\par
-\noindent Write \(d_{c,i}\) for the demand at offset \(i\) of cut \(c\).
-At the two boundary offsets we have
+For the aligned bound, count only the \(M-1\) block boundaries. Each label
+crosses at most one boundary, and a block's endpoints share a label restricted
+to that block. Writing \(d_{c,i}\) for the demand at offset \(i\) of cut \(c\),
+the two boundary offsets satisfy
 \[
 \sum_c d_{c,0}\le M(K-1),\qquad
-\sum_c d_{c,W-1}\le M(K-1).
+\sum_c d_{c,W-1}\le M(K-1),
 \]
-Each interior offset has budget \(MK\). Averaging across the \(M-1\) cuts and applying
-convexity of \(2^{-x}\) per offset yields \(1\ge 2^{-\alpha K}(W-2+2^{1+\alpha})\),
-which gives \eqref{eq:aligned}. When \(W=2^m\), the same convexity across offsets
-implies a demand of at least \(Wm\) per cut against a total budget of at most
-\(M(WK-2)\), establishing \(2M\le Wm\) whenever \(K\le m\).
+whereas each interior offset has budget \(MK\). Averaging over the \(M-1\) cuts
+and applying convexity of \(2^{-x}\) per offset yields
+\(1\ge 2^{-\alpha K}(W-2+2^{1+\alpha})\), which gives \eqref{eq:aligned}. When
+\(W=2^m\), the same convexity across offsets requires at least \(Wm\) demand
+per cut against a total budget of at most \(M(WK-2)\), giving \(2M\le Wm\)
+whenever \(K\le m\).
 \hfill\(\square\)
 
-\textbf{Comparison with a single cut.} A width-\(W\) cut contains \(W-1\) nonempty
-staircase steps, with local biclique-cover threshold \(W\le\binom{2k}{k}\) for uniform
-per-side load \(k\) \cite[Thm.~1]{damasdi}. At \(W=64\), the smallest such \(k\) is four
-because \(\binom{6}{3}=20\) and \(\binom{8}{4}=70\). Theorem~\ref{thm:cover} instead
-aggregates incidence across translated cuts and caps how often each occurrence can be
-reused across them: at \(W=64\), \eqref{eq:cuts} already rules out six labels over 128
-full blocks, whereas the dyadic construction below uses seven labels on every horizon.
+\textbf{Comparison with a single cut.} A cut of width \(W\) has \(W-1\)
+nonempty staircase steps, corresponding to a local biclique-cover threshold of
+\(W\le\binom{2k}{k}\) for uniform per-side load \(k\) \cite[Thm.~1]{damasdi}.
+When \(W=64\), the minimal such \(k\) is four because \(\binom{6}{3}=20\) and
+\(\binom{8}{4}=70\). Theorem~\ref{thm:cover} instead aggregates incidence across
+shifted cuts and bounds how often each occurrence can be reused across them: at
+\(W=64\), \eqref{eq:cuts} already rules out six labels over 128 full blocks,
+whereas our dyadic schedule below uses seven labels on every horizon.
 
 \subsection{A matching dyadic schedule}
 \label{sec:dyadic}
 \input{figures/fig-bound-gap}
 
-At \(W=4\), consider offset \(3\) (\(11_2\)) in one block and offset \(1\) (\(01_2\)) in
-the next, which sit two ticks apart. Their highest differing bit is bit \(1\), carrying
-\(1\) on the left and \(0\) on the right; this bit routes both copies of the common
-prefix to the same boundary, producing \((\mathrm{boundary},b+1,1,0)\)
+Take \(W=4\) and consider offset \(3\) (\(11_2\)) in one block alongside offset
+\(1\) (\(01_2\)) in the next, which are two ticks apart. Their highest bit
+where they differ is bit \(1\)---holding \(1\) on the left and \(0\) on the
+right---which maps both occurrences of their shared prefix to the same
+boundary, yielding \((\mathrm{boundary},b+1,1,0)\)
 (Figure~\ref{fig:dyadic-schedule}).
 
-Write \(t=bW+x\), with \(0\le x<W\) and \(m=\lceil\log_2 W\rceil\). Bit \(j\)
-selects an incident boundary for prefix \(p_j(x)=\lfloor x/2^{j+1}\rfloor\).
-This uses Lin and Tzeng's prefix comparison \cite[\S2.2, Thm.~1]{lin-tzeng}. Write
-\(B_j(t)=(\mathrm{boundary},b+\operatorname{bit}_j(x),j,p_j(x))\). Then
+Write \(t=bW+x\) with \(0\le x<W\) and \(m=\lceil\log_2 W\rceil\). Bit \(j\)
+picks an incident boundary for the prefix \(p_j(x)=\lfloor x/2^{j+1}\rfloor\).
+Setting \(B_j(t)=(\mathrm{boundary},b+\operatorname{bit}_j(x),j,p_j(x))\) via
+Lin and Tzeng's prefix comparison \cite[\S2.2, Thm.~1]{lin-tzeng}, we define
 \begin{equation}\label{eq:labels}
 L(t)=\big((\mathrm{block},b),B_0(t),\ldots,B_{m-1}(t)\big).
 \end{equation}
-The block label covers every pair inside a block, including same-tick repeats. Across
-two adjacent blocks, an earlier offset \(x\) and later offset \(y\) lie \(W+y-x\) ticks
-apart. Whenever \(x>y\), their highest differing bit has \(1\) on the left and \(0\) on
-the right, so at that bit their prefixes match and both boundary names equal \(b+1\).
-Conversely, matching boundary labels require these conditions and therefore imply
-\(x>y\). Nonadjacent blocks share no labels. The load stays at \(1+m\)
-labels per tick \mbox{for any horizon length.}
 
-This load of \(1+m\) meets the integer minimum on long horizons whenever \(W>2^m-m\),
-including all powers of two; otherwise \(m-1\) falls short and the general bounds differ
-by one label. The five remaining gaps through \(W=16\) close as follows
-(Figure~\ref{fig:bound-gap}(b)).
+The block label covers every pair within a single block, including repeats on
+the same tick. Between two adjacent blocks, an earlier offset \(x\) and later
+offset \(y\) are separated by \(W+y-x\) ticks. Whenever \(x>y\), their highest
+differing bit has \(1\) on the left and \(0\) on the right, so at that bit
+their prefixes match and both boundary identifiers equal \(b+1\). Conversely,
+matching boundary labels force these conditions and hence imply \(x>y\), while
+nonadjacent blocks share no labels at all. The load remains \(1+m\) labels per
+tick regardless of horizon length.
 
-At \(W=5\), merge supports into one per length-five interval, anchored at
-its endpoints, without increasing load. The frontier empties after tick 8 for
-\(N=12,K=3\), ruling out load three there and at longer horizons by restriction.
-
-For \(W=9,10,11,12\), price edges by distance and bound the weight that each
-support can cover by a budget proportional to its size. Every edge must be paid
-for. At load four, the ceilings on \(N\) are \(225,130,145,84\), respectively.
-Appendix~\ref{app:covers} gives the frontier trace, the weights and budget
-inequalities (Table~\ref{tab:uniform}), and tighter finite bounds.
+This load of \(1+m\) matches the long-horizon integer minimum whenever
+\(W>2^m-m\)---which includes every power of two---whereas otherwise \(m-1\) is
+too small and the general bounds are separated by one label. Five remaining
+gaps up to \(W=16\) close as follows (Figure~\ref{fig:bound-gap}(b)). At
+\(W=5\), supports merge into one per length-five interval anchored at its
+endpoints without raising the load, and the frontier empties after tick 8 for
+\(N=12\) and \(K=3\), ruling out load three there and on longer horizons by
+restriction. For \(W=9,10,11,12\), pricing edges by distance and bounding the
+weight each support covers by a budget proportional to its size---with every
+edge paid for---gives ceilings on \(N\) at load four of \(225\), \(130\),
+\(145\), and \(84\), respectively; Appendix~\ref{app:covers} presents the
+frontier trace, weight and budget inequalities (Table~\ref{tab:uniform}), and
+sharper finite bounds.
 
 \begin{samepage}
-One shared label suffices for \(N\le W\), and at \(W=1\) a distinct label per
-tick attains \(K=1\). In continuous time, arbitrarily fine grids preclude a uniform
-finite load for any fixed positive window.\par
+Finally, a single shared label suffices when \(N\le W\), and at \(W=1\) a
+distinct label per tick achieves \(K=1\). In continuous time, arbitrarily fine
+grids prevent any uniform finite load for any fixed positive window.\par
 \end{samepage}
 
 \section{Proof-Bearing Admission}
 \label{sec:protocol}
 
-Before the relay learns whether a chosen lane is free, a wallet can prove that it
-derived valid tags; at admission, the relay tests those tags against its live index.
-
 \subsection{The honest statement and the relay}
 
-Under the eligibility policy, the trusted registrar places salted seed
-commitments in an authenticated Merkle registry and delivers openings privately
-in the model (Figure~\ref{fig:architecture}). The games sample \(s\) and \(\rho\)
-independently and uniformly. The abstract relay signs eligible root \(R\)
-and target tick \(t\). The staged harness signs root and scope with the
-registrar key and stages the target tick and lane separately.
+Before the relay learns whether the chosen lane is available, a wallet can
+prove that its tags were properly derived; at admission time, the relay checks
+those tags against its live index.
 
-The public vector \(x=(\boldsymbol{\tau},R,t,\sigma,\chi)\) carries ordered
-tags, root, tick, scope, and digest \(\chi=H_{\rm msg}(M,n)\) of bytes \(M\)
-and nonce \(n\). The private witness holds seed, salt, Merkle path, and lane
-\(0\le\ell<q\). Relation \(R_{\rm auth}\) checks the opening and path, lane
-and tick ranges, label encoding, and \(\tau_i=F_s(\sigma,\ell,L(t)_i)\)
-for the \(K\) labels in \eqref{eq:labels}.
+The public input vector \(x=(\boldsymbol{\tau},R,t,\sigma,\chi)\) contains the
+ordered tags, root, tick, scope, and digest \(\chi=H_{\rm msg}(M,n)\) of
+message bytes \(M\) and nonce \(n\). The private witness consists of the seed,
+salt, Merkle path, and lane \(0\le\ell<q\). Relation \(R_{\rm auth}\) verifies
+the opening and Merkle path, lane and tick bounds, label encoding, and the tag
+equations \(\tau_i=F_s(\sigma,\ell,L(t)_i)\) across the \(K\) labels in
+\eqref{eq:labels}.
 
 \begin{samepage}
-The wallet fixes these inputs before ordering or live-set checks. A speculative
-or probing proof that fails as stale or conflicting spends no quota and cannot
-relax the cap in Theorem~\ref{thm:semantic-quota}. The client bears the wasted
-proving work (Tables~\ref{tab:model-retries} and~\ref{tab:csf-deadlines}).\par
+Because the wallet fixes these inputs prior to ordering or live-index checks, a
+speculative or probing proof that fails as stale or conflicting consumes no
+quota and cannot relax the cap in Theorem~\ref{thm:semantic-quota}---leaving
+the client to absorb wasted proving work (Tables~\ref{tab:model-retries}
+and~\ref{tab:csf-deadlines}).\par
 \end{samepage}
 
 \begin{samepage}
-The implementation uses BN254 Groth16 \cite{groth} and Poseidon
-\cite{poseidon} over \(\mathbb F_r\). Table~\ref{tab:concrete-relation} pins
-the leaf \(\mathrm{Poseidon}(s,\rho,101)\). An outer Poseidon call derives
-each tag from the key \(\mathrm{Poseidon}(s,\sigma,\ell)\) and the encoded
-label. Appendix~\ref{app:wire} specifies the byte encodings.\par
+Our implementation instantiates Groth16 \cite{groth} over BN254 and Poseidon
+\cite{poseidon} over \(\mathbb F_r\). Table~\ref{tab:concrete-relation} fixes
+the leaf computation \(\mathrm{Poseidon}(s,\rho,101)\), and an outer Poseidon
+call derives each tag from the key \(\mathrm{Poseidon}(s,\sigma,\ell)\) and the
+encoded label; byte encodings are detailed in Appendix~\ref{app:wire}.\par
 \end{samepage}
 
-The measured circuit checks the Merkle path to the root without testing occupancy.
-The relay checks the digest against the submitted bytes and nonce.
-Section~\ref{sec:registry-attribution} gives the \mbox{occupancy premises}
-and the check on certified envelopes.
+The measured circuit verifies the Merkle path against the root without checking
+lane occupancy, while the relay checks the digest against the submitted bytes
+and nonce. Premises on occupancy and checks on certified envelopes appear in
+Section~\ref{sec:registry-attribution}.
 
-The abstract schedule works for integer \(W\ge2\) and positive \(q\).
-The relay fixture uses three private lane bits (\(q=8\)), a depth-20 Merkle
-tree, and a dedicated pinned verification key per compiled power-of-two profile.
-The shipped runs use \(W=64\) and \(W=65{,}536\).
+Under the eligibility policy, the trusted registrar inserts salted seed
+commitments into an authenticated Merkle registry and privately supplies
+openings in the model (Figure~\ref{fig:architecture}). The security games draw
+\(s\) and \(\rho\) independently and uniformly. In the abstract model, the
+relay signs the eligible root \(R\) and target tick \(t\), whereas the staged
+harness signs the root and scope with the registrar key and stages the target
+tick and lane separately.
+
+While the abstract schedule applies to any integer \(W\ge2\) and positive
+\(q\), the relay fixture uses three private lane bits (\(q=8\)), a depth-20
+Merkle tree, and a pinned verification key per compiled power-of-two profile,
+with shipped runs at \(W=64\) and \(W=65{,}536\).
 
 \input{figures/fig-architecture}
 
 \subsection{Admission transition}
 \label{sec:admission-step}
 
-Fix a policy, an encoded scope, and a pinned verification key. Each request supplies
-application bytes \(M\), a nonce \(n\), and an unsigned body \(B\).
+Fix a policy, an encoded scope, and a pinned verification key. Each incoming
+request provides application bytes \(M\), a nonce \(n\), and an unsigned body
+\(B\).
 
-\noindent The body decodes into
-statement \(x=(\boldsymbol{\tau},R,t,\sigma,\chi)\) and prelude identifier \(d\), and
-carries proof bytes \(\pi\). The relay processes requests in serial order over logical
-state \((j_0,t_0)\) (last committed position and tick), root-eligibility state \(E\),
-retained accepted prelude identifiers \(D\), and accepted tag sets \(A=\{(u,T)\}\)
-indexed by admission tick, keeping receipts and the outbox separate. Authenticated root
-updates enter the same serial order and preserve live tags across compatible rotations.
-Eligibility is evaluated at the serialized decision position using the signed tick.
-Without grace, rotation retires the old root at its control position. With grace, that
-root stays eligible through tick \(g\), inclusive, unless a later control clears it.
-Revocation removes a record from fresh explanations once every eligible root
-excludes it. An old root can restore eligibility if reactivated.
-
-\begin{samepage}
-\noindent A matching retained receipt reports the original decision without a fresh
-acceptance or eligibility check.\par
-\end{samepage}
-
-Quota is per \((\mathrm{seed},\mathrm{scope},\text{serialized store})\).
-A path, salt, or eligible root can change while the seed and its live tags stay fixed,
-whereas two seeds on one account yield two rate identities. A seed rotation can keep one
-quota by retiring the old seed at every eligible root and waiting for its accepts to
-expire before activating the new one.
+Decoding the body yields statement \(x=(\boldsymbol{\tau},R,t,\sigma,\chi)\)
+and prelude identifier \(d\), alongside proof bytes \(\pi\). The relay
+processes requests serially over logical state \((j_0,t_0)\) (the last
+committed position and tick), root-eligibility state \(E\), retained accepted
+prelude identifiers \(D\), and accepted tag sets \(A=\{(u,T)\}\) indexed by
+admission tick, keeping receipts and the outbox separate. Authenticated root
+updates enter the same serial order and preserve live tags across compatible
+rotations. Eligibility is evaluated at the serialized decision position using
+the signed tick. Without a grace period, a rotation retires the old root at its
+control position; with grace, that root remains eligible through tick \(g\)
+inclusive unless cleared by a later control. Revocation removes a record from
+fresh explanations once excluded by every eligible root, and a previously
+retired root can regain eligibility if reactivated.
 
 \begin{samepage}
-\noindent If migrations overlap, check live accepts under both seeds.\par
+If a matching retained receipt exists, the relay returns the prior decision
+without repeating acceptance or eligibility checks.\par
 \end{samepage}
 
-\emph{Ingress predicate.} Ingress checks the bearer credential, service availability,
-and canonical framing before proof verification. For a framed request with 32-byte nonce \(n\),
-binding and clock checks require
+Quota is enforced per \((\mathrm{seed},\) \(\mathrm{scope},\) \(\text{serialized}\) \(\text{store})\).
+Changing a path, salt, or eligible root leaves the seed and its live tags
+intact, whereas using two seeds on one account creates two separate rate
+identities. Rotating a seed can preserve a single quota by retiring the old
+seed at every eligible root and waiting for its accepts to expire before
+activating the replacement; if migrations overlap, live accepts must be checked
+under both seeds.
+
+\emph{Ingress predicate.} Ingress verifies the bearer credential, service
+availability, and canonical framing before any proof is checked. For a framed
+request carrying a 32-byte nonce \(n\), binding and clock checks enforce
 \[
 \chi=H_{\rm msg}(M,n),\qquad t=t_{\rm clock}\ge t_0.
 \]
-Failures prior to signing leave admission state untouched, and
+Failures before signing leave admission state unchanged, and
 Table~\ref{tab:concrete-relation} specifies the separate certified gate.
 
-\emph{Ordered-decision predicate.} Ingress signs \(B\) at \(j=j_0+1\) under the store's
-dedicated Ed25519 order key, which only the authorized serial path may use for fresh
-tickets and controls.
-
-A fresh, in-order ticket authenticates the tick even if the
-statement fails to decode, in which case the relay commits a rejection there.
-For decodable statements,
+\emph{Ordered-decision predicate.} Ingress signs \(B\) at position \(j=j_0+1\)
+using the store's dedicated Ed25519 order key, which only the authorized serial
+path may use for fresh tickets and controls. A fresh, in-order ticket
+authenticates the tick even when decoding fails, allowing the relay to commit a
+rejection at that position. For decodable statements,
 \[
 \begin{split}
 \mathrm{accept}\ \Longleftrightarrow\;&
@@ -269,130 +277,141 @@ For decodable statements,
 A_t={}&\bigcup_{(u,T)\in A:\,u>t-W}T .
 \end{split}
 \]
-An accept records \(d\) and its tags and enqueues the payload.\par
-\begin{samepage}
-An ordered rejection records neither, and incompatible policy changes require
-draining the window or explicit cross-version checks. Appendix~\ref{app:wire}
-specifies canonical proof validation and gives the full
-transition table (Table~\ref{tab:admission-transition}), including receipts and expiry.\par
-\end{samepage}
+Accepting a request records \(d\) and its tags and enqueues the payload,
+whereas an ordered rejection records neither. Incompatible policy changes
+require draining the window or explicit cross-version checks.
+Appendix~\ref{app:wire} gives canonical proof validation and the complete
+transition table (Table~\ref{tab:admission-transition}), covering receipts and
+expiry.
 
-\begin{samepage}
-\emph{Fixed-proof binding.} Because the circuit places \(\chi\) inside a square
-constraint with a free auxiliary wire, changing \(\chi\) alone preserves satisfiability
-for a fixed rate witness. A fixed Groth16 proof behaves otherwise: its verifier
-evaluates \(e(\mathrm{IC}_0+\sum_i x_i\mathrm{IC}_i,\gamma_2)\), so holding all other
-inputs fixed while verifying the same proof at \(\chi\) and \(\chi'\) gives
+\emph{Fixed-proof binding.} Because the circuit places \(\chi\) inside a
+quadratic constraint with an unconstrained auxiliary wire, varying \(\chi\)
+alone keeps satisfiability intact for a fixed rate witness. A fixed Groth16
+proof behaves differently: its verifier evaluates
+\(e(\mathrm{IC}_0+\sum_i x_i\mathrm{IC}_i,\gamma_2)\), so holding all other
+inputs fixed while verifying the same proof against \(\chi\) and \(\chi'\)
+yields
 \[
 e(\mathrm{IC}_\chi,\gamma_2)^{\chi-\chi'}=1.
 \]
-Given pinned nonidentity coefficients, a nondegenerate pairing, and prime group order,
-it follows that \(\chi=\chi'\); combined with a binding \(H_{\rm msg}\), the digest
-check binds the fixed proof to \(M\) and \(n\).\par
-\end{samepage}
-The authenticated order ticket protects the exact body assigned to \(j\), and both
-shipped direct profiles have nonidentity message coefficients and nonidentity
-\(\gamma_2\) that the artifact checker inspects in the pinned keys.
+With pinned nonidentity coefficients, a nondegenerate pairing, and prime group
+order, it follows that \(\chi=\chi'\); together with a binding \(H_{\rm msg}\),
+the digest check ties the fixed proof to \(M\) and \(n\). The authenticated
+order ticket protects the exact body assigned to \(j\), and both shipped direct
+profiles have nonidentity message coefficients and nonidentity \(\gamma_2\),
+which the artifact checker verifies in the pinned keys.
 
-Standard proof soundness bounds acceptance of false statements, and together with the
-digest and fixed-proof checks it makes no claim about the presenter's identity, intent,
-or ability to produce different proof bytes for another true statement using auxiliary
-proofs---which would require an explicit proof-authorization property. Our quota theorem
-below requires only public tags and satisfying explanations.
+Standard proof soundness bounds acceptance of false statements, and combined
+with digest and fixed-proof checks it makes no claim about the presenter's
+identity, intent, or ability to generate distinct proof bytes for another true
+statement using auxiliary proofs---which would require an explicit
+proof-authorization property. Our quota theorem below relies only on public
+tags and satisfying explanations.
 
 \subsection{Encoding, retries, and publication}
 \label{sec:wire}
 
-Regenerating a proof leaves the prelude unchanged and can still trigger a duplicate
-rejection. A tick mismatch fails before ordering, while later admission checks run in
-serial order. The relay returns a common rejection reply for these admission failures
-and keeps detailed decisions and tickets private. Appendix~\ref{app:wire} specifies the
-wire format, reply codes, and replay rules.
+Recomputing a proof leaves the prelude unchanged and can still cause a
+duplicate rejection. A tick mismatch fails prior to ordering, while subsequent
+admission checks execute in serial order. For these admission failures, the
+relay returns a common rejection reply and keeps detailed decisions and tickets
+private; Appendix~\ref{app:wire} specifies the wire format, reply codes, and
+replay rules.
 
-HTTP~202 confirms admission commit while publication may still be pending.
-The staged relay drains in commit order using recorded IDs, including after
-restart, given distinct IDs, one writer, trusted storage, an intact OS and page
-cache, and eventual restart and drain (Appendix~\ref{app:wire}). The staged feed
-gives the opaque ID, bucket \(\lfloor t/W\rfloor\), and payload. The accepted-only
-WAL export retains ordered rejections as gaps. The completed-feed bound assumes
-its conditional ID draw law and a run-wide inadmissibility bound. Game~3 releases
-the selected store's ordered honest bodies, including rejects, along the guarded
-wrapper's prefix through its common stop.
+An HTTP~202 confirms that admission has committed even if publication is still
+pending. The staged relay drains in commit order using recorded IDs, including
+across restarts, assuming distinct IDs, a single writer, trusted storage, an
+intact OS and page cache, and eventual restart and drain
+(Appendix~\ref{app:wire}). The staged feed outputs the opaque ID, bucket
+\(\lfloor t/W\rfloor\), and payload, while the accepted-only WAL export leaves
+gaps for ordered rejections. The completed-feed bound relies on its conditional
+ID draw law together with a run-wide inadmissibility bound, and Game~3 exposes
+the selected store's ordered honest bodies---including rejections---along the
+guarded wrapper's prefix up to its common stop.
 
 \section{Security of the Direct Scheme}
 \label{sec:soundness}
 
-Even when a client picks its lane maliciously, a relay can still enforce the quota,
-whereas privacy turns on what the relay reveals after checking the request.
+Even when a client selects its lane maliciously, a relay can still enforce the
+quota, whereas privacy depends on what the relay exposes after checking the
+request.
 
 \subsection{Game 1: semantic soundness}
 
-Semantic quotas quantify over satisfying explanations. An occupied-record explanation
-and certified envelope authorization require the separate premises below.
-In Game~1, the registry authority, clock, proof key, and trusted order are fixed.
-The adversary can request enrollment, learn open seeds, and submit arbitrary
-unsigned bodies. The registrar maintains the roster, and the trusted controller alone
-authenticates root rotations, with or without grace.
+Semantic quotas quantify over satisfying explanations. Explaining an occupied
+record and authorizing a certified envelope require the separate premises
+below. In Game~1, the registry authority, clock, proof key, and trusted order
+are fixed. The adversary may request enrollment, learn open seeds, and submit
+arbitrary unsigned bodies, while the registrar maintains the roster and only
+the trusted controller authenticates root rotations, whether with or without
+grace.
 
 \begin{samepage}
-\noindent A supplier may give genuine proofs under the real CRS, adapting to the
-transcript. For external supply, we assume run-wide auxiliary-proof soundness:
-the probability of verifying any false vector is at most \(\varepsilon_{\rm snd}\).
-Thus every verified \(x\) has a \emph{semantic explanation} \(w\) with
-\(R_{\rm auth}(x,w)=1\) except with that error. The reduction for an
-emulable supplier is in Appendix~\ref{app:games}.\par
+A supplier can produce genuine proofs under the real CRS, adapting to the
+transcript. For an external supply, we assume run-wide auxiliary-proof
+soundness: any false vector verifies with probability at most
+\(\varepsilon_{\rm snd}\). Consequently, every verified \(x\) admits a
+\emph{semantic explanation} \(w\) satisfying \(R_{\rm auth}(x,w)=1\), save for
+that error; Appendix~\ref{app:games} gives the reduction for an emulable
+supplier.\par
 \end{samepage}
 
 \begin{coverthm}[Semantic quota]\label{thm:semantic-quota}
 In the trusted admission transition, no \(q+1\) positions accepted in a single
-length-\(W\) window have satisfying explanations that all name the same seed in the same
-scope.
+length-\(W\) window have satisfying explanations that all name the same seed in
+the same scope.
 \end{coverthm}
 
 \begin{samepage}
-\textit{Proof.} Under any choice of purported explanations, two must name the same lane.
-Because their ticks differ by less than \(W\), \eqref{eq:labels} forces a shared label
-and the rate equations force a common public tag. Inserting that tag on the first
-acceptance keeps it in \(A_t\) when the later body is checked, so the live-tag check
-rejects the later request.
+\textit{Proof.} Under any choice of purported explanations, at least two must
+name the same lane. Because their ticks are fewer than \(W\) apart,
+\eqref{eq:labels} forces a shared label and the rate equations force a common
+public tag. Recording that tag upon the first acceptance keeps it in \(A_t\)
+when the later request is checked, so the live-tag check rejects the later
+request.
 \hfill\(\square\)\par
 \end{samepage}
 
-A valid request can lose on its chosen lane while another lane is free. Selecting a
-lane before proving lets admission test rotating tags without a stable occupancy key.
-It can also waste a precomputed proof and make a lane-changing retry visible through
-timing (Section~\ref{sec:retry-strategies}). Accidental field collisions preserve
-every required conflict but can cause rejection even on a free lane.
+A valid request can still lose on its chosen lane even when another lane is
+free. Picking a lane before proving lets admission evaluate rotating tags
+without a stable occupancy key, while risking wasted precomputation and
+exposing a lane-changing retry through timing
+(Section~\ref{sec:retry-strategies}). Accidental field collisions preserve
+every required conflict, yet can trigger rejections even on an open lane.
 
 \subsection{Registry explanations and authorization}
 \label{sec:registry-attribution}
 \textbf{Occupied-record explanation.} A certified proof supply, a cache hit on
-the full canonical vector \(x\), or straight-line extraction in the same run
-supplies a satisfying witness for \(x\) at each fresh acceptance. Its path opens
-an occupied slot at the eligible proof root under registry and commitment binding
-and resistance to opening a reserved vacancy as \(\mathrm{Poseidon}(s,\rho,101)\).
-The run-wide errors \(\varepsilon_{\rm bind},\varepsilon_{\rm vac},\varepsilon_{\rm ext}\)
-add (Appendix~\ref{app:registry-details}). The BN254 extraction premise is separate
-from generic- and symmetric-group analyses \cite{groth,fkl-agm} and from
-simulation-oracle extraction for fresh statements \cite[Thm.~1]{baghery}.
+the full canonical vector \(x\), or straight-line extraction within the same
+run provides a satisfying witness for \(x\) at each fresh acceptance. Its path
+opens an occupied slot at the eligible proof root under registry and commitment
+binding together with resistance to opening a reserved vacancy as
+\(\mathrm{Poseidon}(s,\rho,101)\). The run-wide errors
+\(\varepsilon_{\rm bind}\), \(\varepsilon_{\rm vac}\), and
+\(\varepsilon_{\rm ext}\) sum (Appendix~\ref{app:registry-details}). This BN254
+extraction premise is distinct from generic- and symmetric-group analyses
+\cite{groth,fkl-agm} as well as simulation-oracle extraction for fresh
+statements \cite[Thm.~1]{baghery}.
 
-Two occupied slots can hold the same seed with different salts and explain the
-same vector at a fixed root and lane. A cached witness explains \(x\) regardless
-of the submitted proof bytes. Once every eligible root excludes a record, it
-cannot explain a fresh acceptance. Other eligible occupied records may still
-supply an explanation. The original decision is recorded in any retained receipt.
+Two occupied slots can store the same seed with distinct salts and explain the
+same vector at a fixed root and lane, and a cached witness explains \(x\)
+regardless of the submitted proof bytes. Once every eligible root excludes a
+record, that record can no longer explain a fresh acceptance, though other
+eligible occupied records may still supply an explanation, and any retained
+receipt records the original decision.
 
-\textbf{Envelope authorization.} A deployment can add a detached registrar certificate
-as a gate to the same core admission rule. Games~2 and~3 use the original interface. The
-registrar checks an occupied record, its satisfying witness, and the nonce-bound
-envelope, then signs the canonical prelude containing \(\chi=H_{\rm msg}(M,n)\).
-The certified gate checks the certificate before authenticating the order ticket
-and checking admission. Given a trusted registrar and binding encodings, accepting
-without authorization for that prelude and envelope has probability at most
-\(\operatorname{Adv}^{\rm euf}+\varepsilon_{\rm msg}\), from forging the Ed25519
-signature or breaking message binding. A matching proof and certificate can
-still be forwarded, and the registrar sees the authorization input. Table~\ref{tab:concrete-relation}
-gives the certification mechanics.
+\textbf{Envelope authorization.} Deployments can attach a detached registrar
+certificate as a gate ahead of the same core admission rule, whereas Games~2
+and~3 keep the original interface. The registrar checks an occupied record, its
+satisfying witness, and the nonce-bound envelope, then signs the canonical
+prelude containing \(\chi=H_{\rm msg}(M,n)\). Before authenticating the order
+ticket and running admission, the certified gate checks this certificate. With
+a trusted registrar and binding encodings, accepting without authorization for
+that prelude and envelope occurs with probability at most
+\(\operatorname{Adv}^{\rm euf}+\varepsilon_{\rm msg}\), coming from forging the
+Ed25519 signature or breaking message binding. Forwarding a matching proof and
+certificate remains possible, and the registrar observes the authorization
+input; certification mechanics appear in Table~\ref{tab:concrete-relation}.
 
 \begin{table*}[!b]
 \centering
@@ -453,408 +472,393 @@ and multi-user tag assumptions of Appendix~\ref{app:privacy-details}.
 \subsection{Rolling caps with bounded clock error}
 \label{sec:bounded-clock}
 
-On logical ticks, \(u>t-W\) blocks boundary bursts. For physical time, the relay samples
-the clock inside its serial ingress path and rejects ticks below its last committed
-tick. Counting accepts at that sample leaves arrival, commit, and feed times subject
-to separate delay bounds.
+On logical ticks, \(u>t-W\) prevents boundary bursts. For physical time, the
+relay samples its clock inside the serial ingress path and rejects ticks below
+the last committed tick. Counting acceptances at that ingress sample leaves
+arrival, commit, and feed times governed by separate delay bounds.
 
-\begin{samepage}
 \begin{coverthm}[Physical-time rolling cap]
 \label{thm:clock-robustness}
-Count fresh accepts at their nondecreasing physical ingress sample times \(p_i\).
-Their ticks \(t_i\) must be nondecreasing in admission order, with errors
-\(e_i=\Delta t_i-p_i\) of spread at most \(D\) for tick duration \({\Delta>0}\).
-Using width \(W\) for both labels and
-expiry caps accepts with satisfying explanations at \(q\) per seed and scope in
-every \((p-L_0,p]\), where \(L_0=W\Delta-D>0\).\par
-\pagebreak[0]
-\noindent For target duration \(L>0\), use
-the same padded width for both labels and expiry:
+Count fresh accepts at their nondecreasing physical ingress sample times
+\(p_i\). Their ticks \(t_i\) must be nondecreasing in admission order, with
+errors \(e_i=\Delta t_i-p_i\) of spread at most \(D\) for tick duration
+\({\Delta>0}\). Using width \(W\) for both labels and expiry caps accepts with
+satisfying explanations at \(q\) per seed and scope in every \((p-L_0,p]\)
+where \(L_0=W\Delta-D>0\). For target duration \(L>0\), use the same padded
+width for both labels and expiry:
 \[
  W'=\max\{2,\lceil(L+D)/\Delta\rceil\}.
 \]
-The resulting cap holds in every \((p-L,p]\). Game~1 supplies witness existence up
-to its run-wide soundness error.
+The resulting cap holds in every \((p-L,p]\). Game~1 supplies witness existence
+up to its run-wide soundness error.
 \end{coverthm}
-\end{samepage}
 
-\textit{Proof.} For \(i<j\), \(\Delta(t_j-t_i)=(p_j-p_i)+(e_j-e_i)\), so the two
-separations differ by at most \(D\). If \((p-L_0,p]\) held \(q+1\) accepts with
-satisfying explanations for one seed and scope, two explanations would share a lane.
-Indexing those two accepts by \(i<j\) in admission order gives an ingress sample
-separation of \(p_j-p_i<L_0\), hence \(\Delta(t_j-t_i)<L_0+D=W\Delta\). The earlier
-accept stays live, \eqref{eq:exact-schedule} yields a shared label, and its tag forces
-the later request to conflict as in Theorem~\ref{thm:semantic-quota}. At width \(W'\),
-the same step uses \(p_j-p_i<L\) and \(\Delta(t_j-t_i)<L+D\le W'\Delta\).
+\textit{Proof.} For \(i<j\), \(\Delta(t_j-t_i)=(p_j-p_i)+(e_j-e_i)\), so the
+two separations differ by at most \(D\). If \((p-L_0,p]\) contained \(q+1\)
+accepts with satisfying explanations for one seed and scope, two explanations
+would share a lane. Indexing those two accepts by \(i<j\) in admission order
+gives an ingress sample separation of \(p_j-p_i<L_0\), hence
+\(\Delta(t_j-t_i)<L_0+D=W\Delta\). The earlier accept stays live,
+\eqref{eq:exact-schedule} produces a shared label, and its tag forces the later
+request to conflict as in Theorem~\ref{thm:semantic-quota}. At width \(W'\),
+the same argument uses \(p_j-p_i<L\) and \(\Delta(t_j-t_i)<L+D\le W'\Delta\).
 \unskip\nobreak\hfill\enspace\(\square\)
 
-Taking \(D=2\epsilon\) suffices when \(\lvert e_i\rvert\le\epsilon\) already accounts
-for quantization. If a continuous reading \(c_i\) satisfies \(\lvert c_i-p_i\rvert
-\le\epsilon\) and \(t_i=\lfloor c_i/\Delta\rfloor\), then
-\(-\epsilon-\Delta<e_i\le\epsilon\), so \(D=2\epsilon+\Delta\) suffices.
-Even with an error-free continuous clock, samples at \(\Delta-\eta\) and \(W\Delta\)
-for \(0<\eta<\Delta\) fall into ticks \(0\) and \(W\), letting both pass on the same
-lane at separation \((W-1)\Delta+\eta<W\Delta\).
+Taking \(D=2\epsilon\) suffices when \(\lvert e_i\rvert\le\epsilon\) already
+accounts for quantization. If a continuous reading \(c_i\) satisfies
+\(\lvert c_i-p_i\rvert\le\epsilon\) and \(t_i=\lfloor c_i/\Delta\rfloor\), then
+\(-\epsilon-\Delta<e_i\le\epsilon\), so \(D=2\epsilon+\Delta\) suffices. Even
+with an error-free continuous clock, samples at \(\Delta-\eta\) and \(W\Delta\)
+for \(0<\eta<\Delta\) fall into ticks \(0\) and \(W\), letting both pass on the
+same lane at separation \((W-1)\Delta+\eta<W\Delta\).
 
 With an unpadded target \(W\Delta\), clock error can miss a single-lane
-conflict only in \([W\Delta-D,W\Delta)\) and add one only in
+conflict only inside \([W\Delta-D,W\Delta)\) and add one only inside
 \mbox{\([W\Delta,W\Delta+D)\)}. Even one-minute ticks block the fixed-epoch
-\(2\times\) burst at ticks \(W-1\) and \(W\) for \(W\ge2\) via \(u>t-W\).
-Sequence number \(j\) orders events within a tick.
-
-The conservative diameter \(D=2\epsilon+\Delta\) widens each band by
-\(\Delta\) over \(D=2\epsilon\). Uniform flooring sharpens the added-conflict
-bound. If \(t_j-t_i<W\), then \(c_j-c_i<W\Delta\), so an added label conflict
-requires \(p_j-p_i<W\Delta+2\epsilon\). With an error-free continuous clock,
-flooring can miss a conflict as in the example above. Flooring alone cannot add a conflict.
-
+\(2\times\) burst across ticks \(W-1\) and \(W\) for \(W\ge2\) via \(u>t-W\),
+while sequence number \(j\) orders events within a tick. The conservative
+diameter \(D=2\epsilon+\Delta\) broadens each band by \(\Delta\) over
+\(D=2\epsilon\), whereas uniform flooring sharpens the added-conflict bound: if
+\(t_j-t_i<W\) then \(c_j-c_i<W\Delta\), so an added label conflict requires
+\(p_j-p_i<W\Delta+2\epsilon\), whereas an error-free continuous clock with
+flooring can miss a conflict as above without adding one.
 Theorem~\ref{thm:clock-robustness}'s padding prevents missed conflicts within
-\(L\). A padded label conflict at separation at least \(L\) requires
-\(p_j-p_i<W'\Delta+D\), or more sharply \(p_j-p_i\le (W'-1)\Delta+D\)
-because the tick gap is integral. Field collisions can add rejections.
-Choose a supported width at least \(W'\) and follow the cross-version
-rules in Section~\ref{sec:admission-step}. Staged HTTPS uses width \(64\).
-A second profile supports \(W=65{,}536\).
+\(L\), and a padded label conflict at separation at least \(L\) requires
+\(p_j-p_i<W'\Delta+D\)---or more sharply \(p_j-p_i\le(W'-1)\Delta+D\) since the
+tick gap is integral---while field collisions can add rejections. One selects a
+supported width at least \(W'\) and follows the cross-version rules in
+Section~\ref{sec:admission-step}; staged HTTPS uses width \(64\), and a second
+profile supports \(W=65{,}536\).
 
 
 
 \subsection{Games 2 and 3: which attempts an observer sees}
 \label{sec:privacy}
 
-Figure~\ref{fig:bridge} illustrates Proposition~\ref{prop:bridge}. Both symbolic
-traces accept at ticks \(0,W\) and reject at tick \(1\). The rejected tags link
-the two accepts in \((A,A,A)\) but give only the first match in \((A,A,B)\).
-Figure~\ref{fig:architecture} and Table~\ref{tab:observer-views} map the views
-for repeated credential use \cite{cl-credentials,bl-credentials}.
+Figure~\ref{fig:bridge} illustrates Proposition~\ref{prop:bridge}. Both
+symbolic traces accept at ticks \(0\) and \(W\) and reject at tick \(1\): the
+rejected tags link the two accepts in \((A,A,A)\), yet yield only the first
+match in \((A,A,B)\). Figure~\ref{fig:architecture} and
+Table~\ref{tab:observer-views} summarize the views for repeated credential use
+\cite{cl-credentials,bl-credentials}.
 
-\textbf{Descriptors and control.} Match public descriptor fields across worlds where
-specified: scope, target tick, named root and epoch, message bytes, nonce, and public
-payload metadata. The handle and lane index are private descriptor fields. If an
-experiment fixes the lane, as in Proposition~\ref{prop:bridge}, the same index is used
-in both worlds. Each world renders its ordered tags and proofs from its private seed
-assignment. It also generates setup and authentication keys and renders root bytes
-from a fixed public roster for each version, with immutable slot assignments and
-independent uniform seeds and salts retained across compatible rotations. The
-simulator substitutes protected leaves and recomputes roots, signed announcements,
-and open paths. Matching root names and eligibility does not require matching
-rendered root bytes. Each rendered store applies the \hyperlink{fresh-root-control}{fresh-control rule}
-to its own root bytes. Game~3 compares the two fresh-control outcomes before
-releasing the selected one. Refusals consume no position.
+\textbf{Descriptors and control.} Public descriptor fields match across worlds
+where specified: scope, target tick, named root and epoch, message bytes,
+nonce, and public payload metadata, whereas the handle and lane index are
+private. Whenever an experiment fixes the lane---as in
+Proposition~\ref{prop:bridge}---both worlds use the same index. Each world
+renders its ordered tags and proofs from its private seed assignment, generates
+setup and authentication keys, and renders root bytes from a fixed public
+roster per version with immutable slot assignments and independent uniform
+seeds and salts carried across compatible rotations. Substituting protected
+leaves causes the simulator to recompute roots, signed announcements, and open
+paths; matching root names and eligibility does not require identical rendered
+root bytes. Each rendered store applies the
+\hyperlink{fresh-root-control}{fresh-control rule} to its own root bytes,
+Game~3 compares the two fresh-control outcomes before releasing the selected
+one, and refusals consume no position.
 
-\textbf{Game~2 (checked audit).} Before setup, fix named roster snapshots
-and one plan for an empty store. The plan fixes each control's version, tick,
-grace, attempted position, and expected outcome, each gap's position and
-tick, and each accept's position and public descriptor. Both assignments use
-occupied protected handles and valid lanes. Reuses of a handle, scope, and lane
-are at least \(W\) ticks apart.
+\textbf{Game~2 (checked audit).} Prior to setup, fix named roster snapshots and
+a single plan for an empty store, specifying each control's version, tick,
+grace, attempted position, and expected outcome, each gap's position and tick,
+and each accept's position and public descriptor. Both assignments use occupied
+protected handles and valid lanes, with reuses of any handle, scope, and lane
+spaced at least \(W\) ticks apart.
 
-Replay checks concrete controls, eligibility, and fresh admission at planned
+Replay verifies concrete controls, eligibility, and fresh admission at planned
 positions and ticks using the modeled ingress samples for accepts. A refusal
-leaves both bounds in place. A gap advances both, expires state, and clears
-expired grace. The plan, authenticated setup, and permitted open-path answers
-are public on every draw. Success gives checked control outcomes with their
-planned inputs and accept and gap rows in the WAL export format
-(Section~\ref{sec:audit-eval}). A failed check or unexpected outcome gives
-\(\bot\) for the audit. Proof and ticket bytes stay internal.
+leaves both bounds unchanged, whereas a gap advances both, expires state, and
+clears expired grace. The plan, authenticated setup, and permitted open-path
+answers are public on every draw; success yields checked control outcomes with
+their planned inputs alongside accept and gap rows in the WAL export format
+(Section~\ref{sec:audit-eval}), while a failed check or unexpected outcome
+yields \(\bot\) for the audit and proof and ticket bytes stay internal.
 
 \textbf{Game~3 (active prefix leakage).} The observer can adapt paired honest
 descriptors, literal bytes, references, and named control proposals to its
-transcript. The driver receives both descriptors, including handles and lanes.
-After public agreement it checks both preflights. If exactly one fails, it stops.
-If both fail, it applies both local failure effects and gives the selected coarse
-pre-order result. If both pass, it checks protected role and occupancy, lane ranges,
-local root eligibility, tag-input class-vector equality, and the render budget.
-The common vector supplies both ideal renderers. These paired checks are gates of
-the guarded wrapper. The staged HTTPS endpoint processes submissions in one store.
+transcript. The driver receives both descriptors, including handles and lanes;
+after public agreement, it checks both preflights, stopping if just one fails,
+applying both local failure effects and returning the selected coarse pre-order
+result if both fail, and otherwise checking protected role and occupancy, lane
+ranges, local root eligibility, tag-input class-vector equality, and the render
+budget. These paired checks act as gates of the guarded wrapper, and the common
+vector feeds both ideal renderers, whereas the staged HTTPS endpoint processes
+submissions in a single store.
 
-\begin{samepage}
-Literals copy the same bytes to both stores. References read their local
-honest-body tables. A rotation previews the selected next position in both
-stores. The driver stops if just one preview would commit.\par
-\end{samepage}
-\begin{samepage}
-\noindent The observer sees the selected
-setup and open-path answers. Pre-order failures add a coarse reply, public
-metadata, and a marker. Ordered decisions add the reply, metadata, position,
-accept ID on acceptance, and unsigned body on honest attempts. A control
-reports its proposal and outcome, with the position on commits. On stopping,
-the driver adds only its marker (Appendix~\ref{app:privacy-details}).\par
-\end{samepage}
+Literals copy identical bytes to both stores, references read their local
+honest-body tables, and a rotation previews the selected next position in both
+stores, stopping if only one preview would commit. The observer sees the
+selected setup and open-path answers; pre-order failures add a coarse reply,
+public metadata, and a marker, while ordered decisions add the reply, metadata,
+position, accept ID on acceptance, and unsigned body on honest attempts. A
+control reports its proposal and outcome (with position on commits), and upon
+stopping the driver outputs only its marker
+(Appendix~\ref{app:privacy-details}).
 
-Game~3's proof model resamples noncanonical identity points. The optional native
-pool's degenerate-proof abort lies outside that model (Appendix~\ref{app:privacy-details}).
-Projecting the Game~3 bound onto the feed keeps its matching conditions on
-ordered honest prefixes, including hidden rejections. Theorem~\ref{thm:passive-feed} compares
-completed feeds directly and tolerates hidden differences under its assumptions.
+Game~3's proof model resamples noncanonical identity points, leaving the
+optional native pool's degenerate-proof abort outside that model
+(Appendix~\ref{app:privacy-details}). Projecting the Game~3 bound onto the feed
+preserves its matching conditions on ordered honest prefixes, including hidden
+rejections, whereas Theorem~\ref{thm:passive-feed} compares completed feeds
+directly and accommodates hidden differences under its stated premises.
 
-\textbf{Oracle switches.} Each protected enrollment in the salted-leaf game
+\textbf{Oracle switches.} In the salted-leaf game, each protected enrollment
 returns one of two independently salted leaves under a shared hidden bit: a
 commitment to \(s_h\) or to zero. Both branches answer adaptive tag queries
-\((h,\sigma,\ell,L)\) with real \(F_{s_h}\), withholding protected openings and
-genuine proofs. After the leaf switch, the multi-user PRF switch gives each handle
-an independent random function in place of its hidden-seed oracle across all
-versions. The reduction samples the open keys (Appendix~\ref{app:privacy-details}).
+\((h,\sigma,\ell,L)\) using real \(F_{s_h}\) while withholding protected
+openings and genuine proofs. Following the leaf switch, the multi-user PRF
+switch replaces each handle's hidden-seed oracle across all versions with an
+independent random function, with the reduction sampling open keys
+(Appendix~\ref{app:privacy-details}).
 
-A shared ingress sample can affect a reply. Side information includes
-separate clock traces, delivery times, latencies, and~external~logs.
+A shared ingress sample can influence a reply, and side information encompasses
+separate clock traces, delivery times, latencies, and external logs. The bound
+extends to a join whenever one PPT sampler produces the conditional law of the
+added view given the released view in both worlds, including on failure outputs
+(Proposition~\ref{prop:bridge}).
 
-\noindent The bound extends to a join if one PPT sampler gives the conditional
-law of the added view given the released view in both worlds, including on
-failure outputs (Proposition~\ref{prop:bridge}).
-
-\begin{samepage}
 \begin{coverthm}[Active simulation and accepted-only privacy]
 \clubpenalty=10000
 \label{thm:active-simulation}
-Game~3 compares selected prefixes from a trusted driver that holds both stores
-and sees both private descriptors. After both preflights pass, the driver stops
-before rendering if the tag-input class extensions differ. The staged HTTPS
-endpoint uses one store to process bodies and return coarse replies.
+Game~3 compares selected prefixes from a trusted driver holding both stores and
+observing both private descriptors. Once both preflights pass, the driver halts
+before rendering if the tag-input class extensions differ, while the staged
+HTTPS endpoint uses one store to process bodies and return coarse replies.
 
-Assume an authenticated Groth16 setup with adaptive multi-theorem zero knowledge and
-trapdoor simulation, salted-leaf hiding with the adaptive real-tag oracle above,
-multi-user tag PRF security, Merkle and digest binding, canonical encoding, trusted
-order, and confidential ingress. Fix \(Q\) before setup with \(QK\le r\) for at most
-\(K\) tags per body. The guarded driver renders at most \(Q\) pairs in every
-hybrid, counting each rendered pair once even when admission rejects.
-For selected index \(b\), the real active view and the distinct-class ideal
-view differ by advantage at most
+Assume an authenticated Groth16 setup with adaptive multi-theorem zero
+knowledge and trapdoor simulation, salted-leaf hiding with the adaptive
+real-tag oracle above, multi-user tag PRF security, Merkle and digest binding,
+canonical encoding, trusted order, and confidential ingress. Fix \(Q\) before
+setup with \(QK\le r\) for at most \(K\) tags per body; the guarded driver
+renders at most \(Q\) pairs in every hybrid, charging each rendered pair once
+even when admission rejects. For selected index \(b\), the real active view and
+the distinct-class ideal view differ in advantage by at most
 \begin{equation}\label{eq:active-pair-advantage}
 \varepsilon_{3,b}=Z_{b,0}+Z_{b,1}+H_b+P_b+
-                  \frac{2\binom{QK}{2}}{r}.
+                  \frac{2\binom{QK}{2}}{r},
 \end{equation}
-Here \(Z_{b,i}\) charges the Groth16 switch in setup \(i\). The hiding and PRF
-charges \(H_b,P_b\) cover two enrollments per protected handle and at most
-\(2QK\) protected coordinate queries. The two selected real views differ by
-advantage at most \(\min(1,\varepsilon_{3,0}+\varepsilon_{3,1})\), including
+where \(Z_{b,i}\) charges the Groth16 switch in setup \(i\), and the hiding and
+PRF charges \(H_b,P_b\) cover two enrollments per protected handle and at most
+\(2QK\) protected coordinate queries. The two selected real views differ in
+advantage by at most \(\min(1,\varepsilon_{3,0}+\varepsilon_{3,1})\), including
 stops. The observer can adapt honest pairs, literal and reference submissions,
-and named proposals to the trusted controller to its transcript. Lane indices may differ when
-the class extensions match.
+and named proposals to the trusted controller to its transcript, and lane
+indices may differ when class extensions match.
 
-The Game~2 experiment runs the checked replay in one rendered store per
-execution using internal proof and ticket bytes. Both assignments use protected
-handles and one pre-setup plan. An accepted-only WAL reader can inspect accept
-positions and position-only gaps, compare accepted tags, and check a supplied
-signed packet against its recorded SHA-256. For at most \(Q\) planned accepts
-and \(QK\le r\), the unconditioned real-to-ideal advantage per execution is at most
+The Game~2 experiment executes the checked replay inside one rendered store per
+execution using internal proof and ticket bytes, with both assignments using
+protected handles and one pre-setup plan. An accepted-only WAL reader can
+examine accept positions and position-only gaps, compare accepted tags, and
+verify a supplied signed packet against its recorded SHA-256. For at most \(Q\)
+planned accepts and \(QK\le r\), the unconditioned real-to-ideal advantage per
+execution is at most
 \begin{equation}\label{eq:privacy-advantage}
 \varepsilon_2=\operatorname{Adv}^{\rm zk}+
  \operatorname{Adv}^{\rm hide}+\operatorname{Adv}^{\rm prf}
  +\frac{\binom{QK}{2}}{r}.
 \end{equation}
-Writing \(\varepsilon_{2,b}\) for this bound in world \(b\), the two real
-audit views, including public setup and failure, differ by advantage at
-most \(\min(1,\varepsilon_{2,0}+\varepsilon_{2,1})\).
+Writing \(\varepsilon_{2,b}\) for this bound in world \(b\), the two real audit
+views---including public setup and failure---differ in advantage by at most
+\(\min(1,\varepsilon_{2,0}+\varepsilon_{2,1})\).
 \end{coverthm}
-\end{samepage}
 
-\textit{Proof.} The driver computes control freshness from concrete state in
-both stores. It computes honest admissibility from the roster, descriptors,
-preflights, eligible roots, and class maps. Appendix~\ref{app:privacy-details}
-runs these gates in each hybrid. The two proof switches cost \(Z_{b,0}+Z_{b,1}\).
-The leaf and tag switches use disjoint enrollment namespaces for the two
-stores. Drawing distinct protected class values costs at most the sum of the
-two within-store collision bounds.
+\textit{Proof.} The driver evaluates control freshness from concrete state in
+both stores and honest admissibility from the roster, descriptors, preflights,
+eligible roots, and class maps; Appendix~\ref{app:privacy-details} runs these
+gates in each hybrid. The two proof switches cost \(Z_{b,0}+Z_{b,1}\), leaf and
+tag switches use disjoint enrollment namespaces across the two stores, and
+drawing distinct protected class values costs at most the sum of the two
+within-store collision bounds.
 
-In the ideal comparison, exchange the two rendered stores and the selected
-index while keeping the descriptor class maps in their original order. The
-common extension feeds both stores. The selected setup, state, and coins
-follow the exchange, so every selected field agrees. The paired gates and
-exchanged control previews give the same first stop. The triangle inequality
-gives the active bound. For Game~2,
-the single-store switches run the same checked plan and release rule on
-every draw. Planned protected inputs are distinct. The final ideals share
-the concrete roots, plan, signers, and simulated accept inputs and coins.
-They therefore return the same failure marker or the same full audit,
-including packet digests. The triangle inequality gives the two-world bound.
+In the ideal comparison, we swap the two rendered stores and the selected index
+while keeping the descriptor class maps in their original order, feeding the
+common extension to both stores. The selected setup, state, and coins track the
+swap so every selected field matches, while paired gates and swapped control
+previews yield the same first stop, and the triangle inequality gives the
+active bound. For Game~2, the single-store switches execute the same checked
+plan and release rule on every draw with distinct planned protected inputs. The
+resulting ideals share concrete roots, plan, signers, and simulated accept
+inputs and coins, so they return the same failure marker or full audit
+(including packet digests), and the triangle inequality gives the two-world
+bound.
 \hfill\(\square\)
 
 \begin{coverthm}[Completed public feed privacy]
 \label{thm:passive-feed}
-Each execution and hybrid has at most \(Q\) ID draws across restarts,
+Each execution and hybrid makes at most \(Q\) ID draws across restarts,
 including discarded and retry draws. With ID coins independent of all other
 coins, each reached draw is uniform on \(\{0,1\}^{256}\) given the full
-pre-draw history. In the abstract relay, start empty and fix each history of at most \(Q\) honest
-attempts and named controls before setup, with at most \(K\) tags per attempt.
-An admissible execution realizes every control (a rotation to the current root bytes fails)
-and gives every descriptor, including a hidden reject, a canonical timely body
-with a usable witness at its realized eligible root and a durable decision at
-its modeled tick and position. With the roster and seed assumptions above, assume FIFO publication and eventual
-drain of committed accepts after restart (Appendix~\ref{app:wire}). The symbolic
-runs compare all honest tag-input tuples in order. The view gives payloads,
-buckets, and opaque IDs in the completed list and omits~all~delivery~timing.
+pre-draw history. In the abstract relay, start empty and fix each history of at
+most \(Q\) honest attempts and named controls before setup, with at most \(K\)
+tags per attempt. An admissible execution realizes every control (a rotation to
+the current root bytes fails) and gives every descriptor---including a hidden
+reject---a canonical timely body with a usable witness at its realized eligible
+root and a durable decision at its modeled tick and position. With the roster
+and seed assumptions above, assume FIFO publication and eventual drain of
+committed accepts after restart (Appendix~\ref{app:wire}). The symbolic runs
+compare all honest tag-input tuples in order. The view outputs payloads,
+buckets, and opaque IDs in the completed list while omitting all delivery
+timing.
 
-A failed control, incomplete drain, or abandoned ID draw makes the execution
-inadmissible. The experiment outputs \(\bot\) on inadmissible executions. Let
-\(\varepsilon_{\rm enc}\) bound the run-wide probability of inadmissibility,
-including abandoned draws, in the unconditioned real execution of history \(b\).
-If the symbolic feeds match on ordered payloads and
-buckets, the completed-feed advantage is at most \(\min(1,\delta_0+\delta_1)\),
-using the error bound for each history \(b\),
+A failed control, incomplete drain, or abandoned ID draw renders the execution
+inadmissible, causing the experiment to output \(\bot\). Let
+\(\varepsilon_{\rm enc}\) bound the run-wide probability of inadmissibility
+(including abandoned draws) in the unconditioned real execution of history
+\(b\). Whenever the symbolic feeds agree on ordered payloads and buckets, the
+completed-feed advantage is at most \(\min(1,\delta_0+\delta_1)\), using each
+history's error bound
 \[
 \delta_b=\varepsilon_{\rm enc}+\varepsilon_{\rm prel}
 +\operatorname{Adv}^{\rm prf}
 +\frac{\binom{QK}{2}}{r}+\frac{\binom Q2}{2^{256}}.
 \]
-The PRF switch spans all honest tag-producing handles, including rejects, and
-\(\varepsilon_{\rm prel}\) bounds distinct-prelude collisions. The probabilities
-and PRF advantage are for history \(b\).
+Here the PRF switch spans all honest tag-producing handles, including rejects,
+\(\varepsilon_{\rm prel}\) bounds distinct-prelude collisions, and the
+probabilities and PRF advantage pertain to history \(b\).
 
-Each fresh accept uses one draw reserved for that accept. A draw is
-abandoned if discarded or if its accept fails to durably commit that ID at
-the modeled tick and position before another draw or the end of the run.
-In Appendix~\ref{app:wire}'s recovery cases, this rule charges abandonment
-even if a retry commits at the same tick and position. Resuming a pending
+Each fresh accept consumes one draw reserved for that accept, and a draw is
+abandoned if discarded or if its accept fails to durably commit that ID at the
+modeled tick and position prior to another draw or the end of the run. Under
+Appendix~\ref{app:wire}'s recovery cases, this rule charges abandonment even
+when a retry commits at the same tick and position, whereas resuming a pending
 accept with its retained ID, receipt replay, and draining a recovered commit
 all consume zero draws.
 \end{coverthm}
 
-\begin{samepage}
 \textit{Proof.} On an admissible run, named controls commit, and valid
-witnesses, eligibility, completeness, and canonical binding ensure that the
-root, proof, and envelope checks pass.\par
-\end{samepage}
-\begin{samepage}
-\noindent An equal accepted prelude repeats a live accept's tick and tags,
-so skipping lookup costs at most the probability that
-\mbox{distinct preludes collide.}\par
-\end{samepage}
-\noindent Test all honest tag coordinates, including rejects, for collisions of
-distinct inputs. Switching the test's oracle to independent random functions
-bounds the real collision probability by \(\operatorname{Adv}^{\rm prf}+
-\binom{QK}{2}/r\). Outside these two collision events, admissible decisions
-follow the symbolic run, with rejects inserting no tags, prelude IDs, or feed rows.\par
-\begin{samepage}
-\noindent At reached draw \(i\), the conditional probability of matching an
-earlier ID is at most \((i-1)/2^{256}\). Summing over \(i\le Q\) bounds the
-unconditioned ID collision probability by \(\binom Q2/2^{256}\).
-With distinct IDs, a full FIFO drain lists them in commit order.\par
-\end{samepage}
-\begin{samepage}
-\noindent Presample \(Q\) independent uniform IDs. Give the matching symbolic
-feeds these IDs by acceptance index and each real run the next ID when it
-reaches a draw. This preserves the draw law even if abandonment depends on
-the revealed ID. Outside the charged events, every draw commits in order,
-so draw \(i\) labels the \(i\)th accept in the matching feeds. The comparison is unconditioned, with failures, including
-\(\bot\), and collisions charged in \(\delta_b\). Let \(p_b\) and \(p_*\)
-be the probabilities that a reader outputs one on history \(b\)'s output
-and on the shared ideal feed. Then \(|p_b-p_*|\le\delta_b\), and the triangle
-inequality yields
-\(|p_0-p_1|\le |p_0-p_*|+|p_1-p_*|\le\delta_0+\delta_1\) alongside the trivial cap of
-one.
-\hfill\(\square\)\par
-\end{samepage}
+witnesses, eligibility, completeness, and canonical binding ensure that root,
+proof, and envelope checks succeed. An equal accepted prelude repeats a live
+accept's tick and tags, so skipping lookup costs at most the probability that
+distinct preludes collide.
 
-\begin{samepage}
+Testing all honest tag coordinates---including rejects---for collisions of
+distinct inputs and switching the test's oracle to independent random functions
+bounds the real collision probability by
+\(\operatorname{Adv}^{\rm prf}+\binom{QK}{2}/r\). Outside these two collision
+events, admissible decisions track the symbolic run, with rejects inserting no
+tags, prelude IDs, or feed rows.
+
+At reached draw \(i\), the conditional probability of matching an earlier ID is
+at most \((i-1)/2^{256}\); summing over \(i\le Q\) bounds the unconditioned ID
+collision probability by \(\binom Q2/2^{256}\), and with distinct IDs a full
+FIFO drain outputs them in commit order. Presample \(Q\) independent uniform
+IDs, supply the matching symbolic feeds with these IDs by acceptance index, and
+have each real run draw the next ID when reaching a draw---preserving the draw
+law even if abandonment depends on the revealed ID. Outside the charged events,
+every draw commits in order, so draw \(i\) labels the \(i\)th accept in both
+matching feeds. Because the comparison is unconditioned---with failures
+(including \(\bot\)) and collisions charged in \(\delta_b\)---letting \(p_b\)
+and \(p_*\) denote the probabilities that a reader outputs one on history
+\(b\)'s output and on the shared ideal feed gives \(|p_b-p_*|\le\delta_b\), and
+the triangle inequality yields
+\(|p_0-p_1|\le |p_0-p_*|+|p_1-p_*|\le\delta_0+\delta_1\) alongside the trivial
+bound of one.
+\hfill\(\square\)
+
 \textbf{Checked audits of mixed histories.} A rejected retry in one history can
-leave the completed feed unchanged while adding a gap and shifting later rows
-in the accepted-only WAL export. The checked comparison requires matching
-positions as well as released fields.\par
-\end{samepage}
+leave the completed feed unchanged while inserting a gap and shifting later
+rows in the accepted-only WAL export, whereas the checked comparison demands
+matching positions alongside released fields.
 
-\begin{samepage}
-Under Theorem~\ref{thm:passive-feed}'s unconditioned setup, both fixed histories
-must give one pre-setup Game~2 plan with matching roster snapshots, control
-attempts and outcomes, accept descriptors and positions, and gap ticks and
-positions. Each gap replaces a fresh ordered rejection. Both assignments use
-occupied protected handles and meet Game~2's lane and separation rules. Both
-views retain the plan, setup, and permitted open paths on every draw. The
-checked view of a concrete history gives realized controls and rows, or \(\bot\)
-on failure.\par
-\end{samepage}
-\noindent Before any candidate inspection or retry handling, assign each
-planned accept its honest proof stream. Fix the signing keys and any coins
-by signed object for tickets, announcements, and controls. The joint draw
-with setup, witnesses, and modeled ingress must have Game~2's law. A retry
-of the same entry reuses its body and any already signed bytes. Let
-\(\eta_b\) bound the run-wide probability of replacement or a retry-induced
-change to replay inputs or relevant state in history \(b\), including before
-any ID draw.
+Under Theorem~\ref{thm:passive-feed}'s unconditioned setup, both fixed
+histories must produce one pre-setup Game~2 plan with matching roster
+snapshots, control attempts and outcomes, accept descriptors and positions, and
+gap ticks and positions, with each gap replacing a fresh ordered rejection.
+Both assignments use occupied protected handles and satisfy Game~2's lane and
+separation rules, and both views retain the plan, setup, and permitted open
+paths on every draw; the checked view of a concrete history returns realized
+controls and rows, or \(\bot\) on failure.
 
-Let \(\delta_b\) be Theorem~\ref{thm:passive-feed}'s per-history budget.
-Its \(Q\) covers all honest attempts, including rejects, and all ID draws.
-Couple history \(b\) to an ordinary real Game~2 draw with the shared inputs.
-Game~2 runs its own checks on every draw. Outside the charged events,
-gaps and their rejections have the same effects on fresh admission,
-and the released fields agree, including signed-packet digests.
-Thus the unconditioned views differ in the coupling with probability at most
-\(\delta_b+\eta_b\) (Appendix~\ref{app:privacy-details}). Apply
+Before any candidate inspection or retry handling, assign each planned accept
+its honest proof stream, and fix signing keys and any coins per signed object
+for tickets, announcements, and controls so the joint draw with setup,
+witnesses, and modeled ingress follows Game~2's law. A retry of the same entry
+reuses its body and any already signed bytes. Let \(\eta_b\) bound the run-wide
+probability of replacement or a retry-induced change to replay inputs or
+relevant state in history \(b\), including prior to any ID draw.
+
+Let \(\delta_b\) be Theorem~\ref{thm:passive-feed}'s per-history budget, with
+\(Q\) covering all honest attempts (including rejects) and all ID draws.
+Coupling history \(b\) to an ordinary real Game~2 draw with the shared
+inputs---where Game~2 runs its own checks on every draw---means that outside
+the charged events, gaps and their rejections affect fresh admission
+identically and released fields agree, including signed-packet digests. Hence
+the unconditioned views differ in the coupling with probability at most
+\(\delta_b+\eta_b\) (Appendix~\ref{app:privacy-details}). Applying
 Theorem~\ref{thm:active-simulation} with \(Q_{\rm acc}\) bounding planned
-accepts and \(Q_{\rm acc}K\le r\). The two actual audit views differ by
-advantage at most \(\min(1,\sum_{b=0}^1(\delta_b+\eta_b+\varepsilon_{2,b}))\).
+accepts and \(Q_{\rm acc}K\le r\) shows that the two actual audit views differ
+in advantage by at most \(\min(1,\sum_{b=0}^1(\delta_b+\eta_b+\varepsilon_{2,b}))\).
 
-For plans that require every control to commit, the bound is informative when
-the unconditioned error sum is below one. The staged export and recovery fixtures
-leave the run-wide inadmissibility probability (including abandoned draws) and
-the retry replay change probability \(\eta_b\) unmeasured. The bridge can use a
-fixed root with both handles enrolled and no controls. A fresh authenticated rotation to the
-current snapshot refuses on every draw. Game~2 can expect that refusal and its
-final ideals still couple. Theorem~\ref{thm:passive-feed} counts every draw as
-inadmissible, so \(\varepsilon_{\rm enc}=1\) and the audit bound is vacuous.
+For plans requiring every control to commit, this bound is informative when the
+unconditioned error sum lies below one, while the staged export and recovery
+fixtures leave both the run-wide inadmissibility probability (including
+abandoned draws) and the retry replay change probability unmeasured. The bridge
+can use a fixed root with both handles enrolled and no controls; a fresh
+authenticated rotation to the current snapshot refuses on every draw, which
+Game~2 can anticipate so its final ideals still couple, whereas
+Theorem~\ref{thm:passive-feed} treats every draw as inadmissible so
+\(\varepsilon_{\rm enc}=1\) and the audit bound becomes vacuous.
 
 \subsection{Rejection bridges and isolated views}
 
-The bridge uses only exactness, so it survives any choice of fixed labels.
-When one credential reuses the same scope and lane at ticks \(0\) (accept), \(b\)
-(reject), and \(W\) (accept) with \(0<b<W\), the endpoints sit one window apart with
-disjoint label sets---and hence disjoint symbolic tag sets---yet the middle request
-shares a distinct label with each endpoint so its published tags can link both accepts.
+The bridge relies solely on exactness, so it holds for any choice of fixed
+labels. When a single credential reuses the same scope and lane at ticks \(0\)
+(accept), \(b\) (reject), and \(W\) (accept) with \(0<b<W\), the endpoints sit
+one window apart with disjoint label sets---and hence disjoint symbolic tag
+sets---yet the middle request shares a distinct label with each endpoint,
+allowing its published tags to link both accepts.
 
-\begin{samepage}
 \begin{bridgeprop}[Visible rejections and isolated views]
 \label{prop:bridge}
-Start from empty state and use independently enrolled protected handles \(A,B\),
-without conditioning their seeds. For \(W\ge2\) and \(0<b<W\), match the scope,
-target ticks \(0,b,W\), lane indices (one lane throughout), named root versions and
-epochs, message bytes, nonces, payload metadata, and public controls. Generate the
-ordered tags and proofs from each world's private seed assignment. Use the
-unconditioned experiment of Theorem~\ref{thm:passive-feed}, with \(\bot\) on
-inadmissible executions. The ticks make the prelude bytes distinct, and the theorem
-charges collisions of their identifiers.\par
-\pagebreak[0]
-\noindent The raw view exposes all three bodies on
-admissible executions. For every exact schedule
-on a horizon containing \(0,b,W\), comparing \((A,A,A)\) and \((A,A,B)\)
-symbolically gives advantage one from their tag sets, with decisions accept,
-reject, accept in both worlds.\par
-\pagebreak[0]
+Start from empty state and use independently enrolled protected handles
+\(A,B\) without conditioning their seeds. For \(W\ge2\) and \(0<b<W\), match
+the scope, target ticks \(0,b,W\), lane indices (one lane throughout), named
+root versions and epochs, message bytes, nonces, payload metadata, and public
+controls, generating ordered tags and proofs from each world's private seed
+assignment. Run the unconditioned experiment of Theorem~\ref{thm:passive-feed},
+outputting \(\bot\) on inadmissible executions. Distinct ticks make the prelude
+bytes distinct, and the theorem charges identifier collisions.
 
-The completed public feed satisfies Theorem~\ref{thm:passive-feed}'s bound. The audit
-with Game~2 side information satisfies the mixed-history bound under its
-replay premises, with the rejection's position and tick as a gap. For either comparison, let \(V\) be the released view.
-Its bound extends to \((V,Z)\) if one common probabilistic polynomial-time
-channel \(\mathcal K(\cdot\mid v)\) samples the conditional law of \(Z\) given
-\(V=v\) in each world for every \(v\) of positive probability in that world,
-including failure outputs.
+The raw view exposes all three bodies on admissible executions. For every exact
+schedule on a horizon containing \(0,b,W\), comparing \((A,A,A)\) and
+\((A,A,B)\) symbolically yields advantage one from their tag sets, with
+decisions accept, reject, accept in both worlds.
+
+The completed public feed satisfies Theorem~\ref{thm:passive-feed}'s bound, and
+the audit with Game~2 side information satisfies the mixed-history bound under
+its replay premises, treating the rejection's position and tick as a gap. For
+either comparison, let \(V\) be the released view; its bound extends to
+\((V,Z)\) if one common probabilistic polynomial-time channel
+\(\mathcal K(\cdot\mid v)\) samples the conditional law of \(Z\) given \(V=v\)
+in each world for every \(v\) of positive probability in that world, including
+failure outputs.
 \end{bridgeprop}
-\end{samepage}
 
-\begin{samepage}
-\textit{Proof.} Exactness makes the endpoint label sets disjoint, whereas each gap to
-\(b\) is smaller than \(W\) and produces a shared label. The attempt at \(b\) conflicts
-with the first accept and inserts no tags, while by tick \(W\) the first accept has
-expired. In the all-\(A\) world, the middle tag set intersects both endpoints; in the
-second world, the final set's inputs belong to a different handle, so checking for a
-path through the middle set distinguishes the symbolic worlds with probability gap one
-(Figure~\ref{fig:bridge}).\par
-\end{samepage}
+\textit{Proof.} Exactness makes the endpoint label sets disjoint, whereas each
+gap to \(b\) is smaller than \(W\) and yields a shared label. The attempt at
+\(b\) conflicts with the first accept and inserts no tags, while by tick \(W\)
+the first accept has expired. In the all-\(A\) world, the middle tag set
+intersects both endpoints; in the second world, the final set's inputs belong
+to a different handle, so testing for a path through the middle set separates
+the symbolic worlds with advantage one (Figure~\ref{fig:bridge}).
 
-With real honest tags, the advantage is at least \(1-\delta_0-\delta_1\).
-The per-history bounds charge real-run inadmissibility, including abandoned
-draws, and prelude collisions.
-The distinct-input collision test in Section~\ref{sec:privacy} bounds tag
-collisions over all three attempts, including the rejection. Outside these
-events, real and symbolic runs agree on \mbox{decisions and equality patterns.}
+With real honest tags, the advantage is at least \(1-\delta_0-\delta_1\), with
+the per-history bounds charging real-run inadmissibility (including abandoned
+draws) and prelude collisions. The distinct-input collision test in
+Section~\ref{sec:privacy} bounds tag collisions across all three attempts,
+including the rejection, and outside these events real and symbolic runs agree
+on decisions and equality patterns.
 
 The shared Game~2 plan gives the audit bound, and matching payloads and buckets
-gives the feed bound. To run a joint-view distinguisher on
-\(V\), first draw \(Z\leftarrow\mathcal K(\cdot\mid V)\) in polynomial time.
-The common channel preserves statistical distance because the joint view
-retains \(V\). The computational reduction requires efficient sampling.
+give the feed bound. To run a joint-view distinguisher on \(V\), first draw
+\(Z\leftarrow\mathcal K(\cdot\mid V)\) in polynomial time; the common channel
+preserves statistical distance because the joint view retains \(V\), and the
+computational reduction requires efficient sampling.
 \hfill\(\square\)
 
-Coarse replies hide individual causes, though joined views can still reveal outcomes,
-positions, or timing. Someone holding an exact signed packet from inside the relay can
-test its digest in a broader export (Section~\ref{sec:audit-eval}).
+Coarse replies conceal individual causes, though joined views can still expose
+outcomes, positions, or timing, and someone holding an exact signed packet from
+inside the relay can test its digest in a broader export
+(Section~\ref{sec:audit-eval}).
 
 \input{figures/fig-bridge}

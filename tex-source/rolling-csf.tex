@@ -48,23 +48,26 @@
 \maketitle
 
 \begin{abstract}
-Counting every cut in a rolling schedule gives \({2^K\ge W+K}\) on long horizons,
-where \(K\) counts the most fixed equality labels per tick. Ticks in one lane
-must share a label exactly when they are less than \(W\) apart. Direct Dyadic
-meets the integer minimum on arbitrarily long horizons at power-of-two widths
-and at every \(2\le W\le16\).
-Wallets can prepare these labels without admission history. The cap is per seed
-and scope in a serialized store. A busy lane can leave aggregate quota unused.
+Counting every cut in a rolling schedule yields \({2^K\ge W+K}\) over long
+horizons, where \(K\) denotes the maximum number of fixed equality labels per
+tick. Within a single lane, two ticks must share a label if and only if they
+lie fewer than \(W\) ticks apart. Direct Dyadic achieves this integer minimum
+on arbitrarily long horizons at power-of-two widths and for every
+\(2\le W\le16\), allowing wallets to prepare labels without admission history.
+In a serialized store, the quota is enforced per seed and scope, so a busy lane
+can leave aggregate capacity unused.
 
-A rejected request can link two accepts a window apart in every exact fixed-label
-schedule. We analyze a checked audit under a common pre-setup plan, the prefix
-released by a trusted paired driver, and a completed feed under matching symbolic
-outputs and run-wide failure premises. The staged relay exercises WAL and feed
-projections. Bodies, replies, timing, and logs can be joined at the live endpoint.
+Across every exact fixed-label schedule, a rejected request can link two accepts
+separated by a full window. We analyze a checked audit under a common pre-setup
+plan, the prefix exposed by a trusted paired driver, and a completed feed under
+matching symbolic outputs and run-wide failure assumptions. Our staged relay
+exercises WAL and feed projections, and at the live endpoint bodies, replies,
+timing, and logs can be joined.
 
 In a matched width-64 HTTPS pilot, both policies admitted the same 16 of 26
-attempts. The study archive reports cross-window rate-field matches in 14/14
-designated same-lane accept pairs for the stable key and 0/14 for Direct Dyadic.
+attempts. Across windows, the study archive shows rate-field matches in 14/14
+designated same-lane accept pairs for the stable key and 0/14 for Direct
+Dyadic.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -72,135 +75,146 @@ anonymous rate limiting, sliding windows, local clique covers, zero knowledge
 \end{IEEEkeywords}
 
 \section{Introduction}
-How many fixed equality labels does a request need for an exact rolling quota?
-Each cut of a path power has a staircase of conflicts, as in Javadi et
-al.~\cite[\S5]{javadi}. A label can contribute only to cuts it spans. Counting
-them all gives \(2^K\ge W+K\) on long horizons (Theorem~\ref{thm:cover}).
-Here \(K\) is the peak number of client-supplied labels, and ticks at least
-a window apart must have disjoint labels.
+How many fixed equality labels does a request need to enforce an exact rolling
+quota? Each cut of a path power induces a conflict staircase, as in Javadi et
+al.~\cite[\S5]{javadi}, and a label can contribute only to the cuts it spans.
+Counting across all cuts yields \(2^K\ge W+K\) on long horizons
+(Theorem~\ref{thm:cover}), where \(K\) is the peak number of client-supplied
+labels and ticks separated by at least a window must receive disjoint label
+sets.
 
-Direct Dyadic uses a block label and one boundary label per bit position,
-giving \(K=1+\lceil\log_2 W\rceil\). This attains the long-horizon integer
-minimum at powers of two, and the certificates in Section~\ref{sec:dyadic}
-give optimality for every \(2\le W\le16\). A keyed function ties labels to
-seed, scope, and lane. Clients choose among \(q\) lanes. Exact conflicts in each lane cap
-accepts at \(q\) per seed and scope in a serialized store. A busy lane can
-reject while others are free. With fixed-size tags, the live-index check takes
-expected \(O(K)\) time. Proof generation, verification, and stored state
-incur separate costs.
+Direct Dyadic pairs one block label with one boundary label per bit position,
+giving \(K=1+\lceil\log_2 W\rceil\). This construction attains the long-horizon
+integer minimum at every power of two, while the certificates in
+Section~\ref{sec:dyadic} establish optimality for every \(2\le W\le16\). A
+keyed function binds labels to the seed, scope, and lane, and clients select
+among \(q\) lanes. Enforcing exact conflicts within each lane caps acceptances
+at \(q\) per seed and scope in a serialized store, so a busy lane can reject
+requests even when other lanes are idle. When tags have fixed size, checking
+the live index takes expected \(O(K)\) time, whereas proof generation,
+verification, and stored state carry distinct costs.
 
-A stable key lets the relay compare the last accepted tick in a lane with
-the new tick. At \(W=64\) this takes one client field versus seven for Direct
-Dyadic (Table~\ref{tab:stable-lane-control}). The key links across windows at
-admission even with a separate rotating stable-key projection. A reader keeping
-two key-only snapshots can also match a reused key. A Direct Dyadic match between ticks at least \(W\)
-apart requires a tag collision (Appendix~\ref{app:privacy-details}).
+With a stable key, the relay can compare the latest accepted tick in a lane
+against the incoming tick---requiring a single client field at \(W=64\) instead
+of Direct Dyadic's seven (Table~\ref{tab:stable-lane-control}). Even when
+paired with a separate rotating stable-key projection, the key links requests
+across windows at admission, and an observer holding two key-only snapshots can
+likewise match a reused key. By contrast, Direct Dyadic only links ticks at
+least \(W\) apart through a tag collision (Appendix~\ref{app:privacy-details}).
 
-A private predecessor token hides the last tick and can require a new proof
-after a competing commit. The epoch nullifier \(\mathrm{PRF}(sk,\lfloor t/W\rfloor)\)
-allows offline proofs and permits twice the quota across \(W-1\) and \(W\). Fixed
-labels let a wallet prove once it fixes the root, scope, tick, lane, and
-message. Attribution to an occupied registration takes the conditions in
-Section~\ref{sec:registry-attribution}. Tag collisions can add rejections.
+Whereas a private predecessor token hides the prior tick and may force
+reproving after a competing commit, an epoch nullifier
+\(\mathrm{PRF}(sk,\lfloor t/W\rfloor)\) permits offline proofs at the cost of
+allowing up to twice the quota across ticks \(W-1\) and \(W\). Fixed labels
+allow a wallet to prove once it fixes the root, scope, tick, lane, and message.
+Attributing a request to an occupied registration relies on the premises in
+Section~\ref{sec:registry-attribution}, and accidental tag collisions can
+introduce extra rejections.
 
 \input{figures/fig-all-cuts-proof}
 
-The staged rollup relay carries a fee hint and a signed transaction encrypted to
-the sequencer. A client can time its coarse reply. The TLS endpoint can join
-the body and reply to its connection and headers. It checks a shared 32-byte
-bearer before ordering and omits it from the WAL, the accepted-only WAL export,
-and the feed. An operator holding signed packets can match their WAL receipt
-digests. The certified registrar sees the supplied witness and envelope.
+Our staged rollup relay carries a fee hint alongside a signed transaction
+encrypted to the sequencer, letting a client time its coarse reply. At the TLS
+endpoint, request bodies and replies can be joined with connection metadata and
+headers. The endpoint verifies a shared 32-byte bearer token prior to ordering
+and excludes it from the WAL, the accepted-only WAL export, and the feed.
+Meanwhile, an operator holding signed packets can match their digests against
+WAL receipts, and the certified registrar observes the submitted witness and
+envelope.
 
-The staged runs check WAL and feed projections and selected recovery cases.
-Theorem~\ref{thm:active-simulation} covers Game~2's checked audit under a
-common pre-setup plan and Game~3's selected prefix from a trusted two-store
-driver. Theorem~\ref{thm:passive-feed} covers completed feeds under matching
-symbolic outputs, a conditional ID draw law, and a run-wide inadmissibility
-bound. Live observer joins and the run-wide replay and feed failure
-probabilities remain unmeasured.
+The staged experiments test WAL and feed projections together with selected
+recovery scenarios. Theorem~\ref{thm:active-simulation} bounds Game~2's checked
+audit under a common pre-setup plan and Game~3's selected prefix from a trusted
+two-store driver, while Theorem~\ref{thm:passive-feed} bounds completed feeds
+given matching symbolic outputs, a conditional ID draw law, and a run-wide
+inadmissibility bound. Live observer joins and the run-wide probabilities of
+replay and feed failures are left unmeasured.
 
-Section~\ref{sec:evaluation} reports staged proof readiness, retries in a scheduler
-that resets occupancy between jobs, and conformance to a fixed release schedule.
+Finally, Section~\ref{sec:evaluation} presents measurements of staged proof
+readiness, retries under a scheduler that resets occupancy between jobs, and
+conformance to a fixed release schedule.
 
 \input{foundations}
 \input{evidence}
 
 \section{Related Work}
-\textbf{Quotas over time.} Henry and Goldberg distinguish periodic access
-from spendable interval budgets \cite[conference version, Def.~6]{henry-goldberg}.
-Hartogs studies VDF challenges with periodic identity renewal \cite[\S3.4]{hartogs}.
-Periodic \(n\)-times authentication traces overspending via e-cash
-\cite{camenisch}. RLN tags encode epoch and message index within a scope
-\cite{rln}. Semaphore scopes nullifiers and binds proofs to messages
-\cite{semaphore}. TrollThrottle uses ledger-backed accountability
-\cite{tt}. Scrappy uses hardware-backed enrollment \cite{sc}.
-CACTI signs a rate proof after a client TEE checks a server's cutoff and
-quota against rollback-protected timestamps \cite{cacti}. STAR derives
-epoch-and-counter tokens in a trusted server TEE, with no client proof
-\cite{star}. Our wallet can prepare proofs from fixed labels without a TEE
-or admission history. Privacy Pass ARC budgets presentation contexts
-\cite{arccrypto,arcprotocol}. Everlasting Anonymous Rate-Limited Tokens
-offer public quota verification, identity recovery for overspending, and
+\textbf{Quotas over time.} Henry and Goldberg separate periodic access from
+spendable interval budgets \cite[conference version, Def.~6]{henry-goldberg},
+Hartogs examines VDF challenges paired with periodic identity renewal
+\cite[\S3.4]{hartogs}, and periodic \(n\)-times authentication tracks
+overspending via e-cash \cite{camenisch}. RLN tags encode an epoch and message
+index within a scope \cite{rln}, Semaphore scopes nullifiers while binding
+proofs to messages \cite{semaphore}, TrollThrottle uses ledger-backed
+accountability \cite{tt}, and Scrappy relies on hardware-backed enrollment
+\cite{sc}. CACTI signs a rate proof after a client TEE checks a server's cutoff
+and quota against rollback-protected timestamps \cite{cacti}, whereas STAR
+derives epoch-and-counter tokens inside a trusted server TEE without client
+proofs \cite{star}; our wallet can prepare proofs from fixed labels without a
+TEE or admission history. Privacy Pass ARC budgets presentation contexts
+\cite{arccrypto,arcprotocol}, and Everlasting Anonymous Rate-Limited Tokens
+provide public quota verification, identity recovery for overspending, and
 everlasting unlinkability \cite{everlasting}.
 
-\textbf{Issuer and client state.} Anonymous Counting Tokens cap issuance by
-client and message with unlinkability \cite{act}. Post-Quantum Privacy Pass
-uses a counter as a state token \cite{pqpass}. zk-promises edit proofs depend
-on hidden leaky-bucket state and last edit time. Authorization checks recent
-scans for open callbacks \cite[\S2, Fig.~1]{zkpromises}. Direct Dyadic wallets
-can prove a fixed statement during a pending spend. The relay keeps rolling
-history and the wallet bears lane-occupancy risk.
+\textbf{Issuer and client state.} Anonymous Counting Tokens bound issuance per
+client and message with unlinkability \cite{act}, Post-Quantum Privacy Pass
+uses a counter as a state token \cite{pqpass}, and zk-promises edit proofs
+depend on hidden leaky-bucket state and last edit time while authorization
+checks recent scans for open callbacks \cite[\S2, Fig.~1]{zkpromises}. Direct
+Dyadic wallets instead prove a fixed statement during a pending spend while the
+relay maintains rolling history and the wallet bears lane-occupancy risk.
 
 \textbf{Observable equality.} Rate-limited Privacy Pass models a mediator
-enforcing budgets without learning origins \cite{ratelimited-privacy-pass}.
-Kuhn et al.\ constrain scenarios by equality patterns \cite[Defs.~6--7]{kuhn-anonymity}.
-Game~3 tracks protected tag-input equality for rendered honest pairs, including
-ordered rejects, and exposes the guarded prefix through the first stop.
-Our attribution game targets extraction with genuine auxiliary proofs.
-Simulation-extractable Groth16 variants allow simulated proofs \cite{bowe-gabizon}.
-Canetti models concurrent protocols \cite{canetti-uc}.
+enforcing quotas without learning origins \cite{ratelimited-privacy-pass}, and
+Kuhn et al.\ restrict scenarios via equality patterns
+\cite[Defs.~6--7]{kuhn-anonymity}. Game~3 tracks protected tag-input equality
+across rendered honest pairs (including ordered rejects) and exposes the
+guarded prefix through the first stop, while our attribution game targets
+extraction with genuine auxiliary proofs; simulation-extractable Groth16
+variants allow simulated proofs \cite{bowe-gabizon}, and Canetti models
+concurrent protocols \cite{canetti-uc}.
 
 \textbf{Proof-bearing payloads.} Galletta verifies a publisher's Groth16
-membership proof before envelope decryption and proposes an epoch-stable
-Poseidon pseudonym for rate limiting. The cross-epoch unlinkability proof
-uses simulated proofs and jointly randomized leaves and pseudonyms
-\cite[\S\S4, 5.2, 7.3 and App.~A.3, Thm.~4]{galletta-pcp}. Our proof-derived
+membership proof ahead of envelope decryption and proposes an epoch-stable
+Poseidon pseudonym for rate limiting, proving cross-epoch unlinkability using
+simulated proofs alongside jointly randomized leaves and pseudonyms
+\cite[\S\S4, 5.2, 7.3 and App.~A.3, Thm.~4]{galletta-pcp}; our proof-derived
 tags check cross-epoch rolling conflicts and expose matches when rejected
-proofs are visible. Orr\`u's keyed-verification credentials evaluate a PRF
-on scope and a bounded counter, with one-more unforgeability and unlinkability
-for fixed per-scope budgets \cite[\S8.2]{orru-kvac}. Our relay checks a
-time-dependent lane predicate in one scope with a public verification key.
+proofs are visible. Orr\`u's keyed-verification credentials evaluate a PRF on
+scope and a bounded counter with one-more unforgeability and unlinkability for
+fixed per-scope quotas \cite[\S8.2]{orru-kvac}, whereas our relay checks a
+time-dependent lane predicate within one scope using a public verification key.
 
-\textbf{Threshold comparisons.} Lin and Tzeng intersect complementary
-prefix sets to test binary greater-than \cite[\S2.2, Thm.~1]{lin-tzeng}.
-Chakraborti et al.\ test integer proximity in private set intersection with
-logarithmically many binary strings per input and distinct range and point
-encodings \cite[\S5.1]{chakraborti-distance-psi}. Our label set serves both roles.
+\textbf{Threshold comparisons.} Lin and Tzeng intersect complementary prefix
+sets to test binary greater-than \cite[\S2.2, Thm.~1]{lin-tzeng}, and
+Chakraborti et al.\ test integer proximity in private set intersection using
+logarithmically many binary strings per input with separate range and point
+encodings \cite[\S5.1]{chakraborti-distance-psi}, whereas our label set plays
+both roles.
 
-\textbf{Local covers.} Javadi et al.\ study the staircase between two cliques
-and bound linear interval graphs \cite[Thms.~10--11]{javadi}. Their journal paper
-studies claw-free graphs \cite{javadi-journal}. Dam\'asdi et al.\ give local
-biclique cover numbers for Young diagrams \cite{damasdi}. All translated
-path-power cuts share one fixed label assignment. Under historical tag
-separation, counting each occurrence only at cuts its label spans gives
+\textbf{Local covers.} Javadi et al.\ analyze the staircase between two cliques
+and bound linear interval graphs \cite[Thms.~10--11]{javadi}, their journal
+work studies claw-free graphs \cite{javadi-journal}, and Dam\'asdi et al.\ give
+local biclique cover numbers for Young diagrams \cite{damasdi}. All shifted
+path-power cuts share one fixed label assignment, and under historical tag
+separation, counting each occurrence solely at the cuts its label spans yields
 the finite-horizon correction and long-horizon power-of-two optimality.
 
 \section{Conclusion}
-Counting all cuts gives \(2^K\ge W+K\) on long horizons. Direct Dyadic attains
-the integer minimum on arbitrarily long horizons at powers of two and, by
-finite certificates, at widths \(2\) through \(16\). Its fixed same-lane labels
-support the aggregate cap and offline proofs. Ticks at least \(W\) apart
-share no label, and any tag match there requires a field collision.
+Counting across all cuts yields \(2^K\ge W+K\) over long horizons, and Direct
+Dyadic achieves the integer minimum on arbitrarily long horizons at powers of
+two---as well as at widths \(2\) through \(16\) via finite certificates. Its
+fixed same-lane labels support the aggregate cap and offline proofs, while
+ticks at least \(W\) apart share no label so any tag match there requires a
+field collision.
 
-Visible rejected tags can link two lawful accepts. Table~\ref{tab:observer-views}
-gives the premises for the privacy bounds. Run-wide inadmissibility,
-retry-induced replay changes, and live observer joins remain unmeasured in
-the staged relay. A ready
-backup avoids online proving in the scheduler replay. The fixed-release
-fixture checks conformance to the prescribed schedule. With 11.56\,s nearest-rank p50
+Visible rejected tags can link two lawful accepts, and
+Table~\ref{tab:observer-views} summarizes the premises behind our privacy
+bounds. Run-wide inadmissibility, retry-induced replay changes, and live
+observer joins remain unmeasured in the staged relay. A prepared backup avoids
+online proving in the scheduler replay, the fixed-release fixture checks
+conformance to the prescribed schedule, and with 11.56\,s nearest-rank p50
 full-input lead at twelve-second ticks, staged HTTPS admitted all 16
-disjoint-lane requests. Eight same-lane attempts lost their races.
+disjoint-lane requests while eight same-lane attempts lost their races.
 
 \begingroup
 \raggedright\setlength{\parindent}{1em}\hyphenpenalty=10000\interlinepenalty=10000

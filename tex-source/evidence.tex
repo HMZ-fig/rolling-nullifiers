@@ -2,130 +2,136 @@
 \section{Evaluation}
 \label{sec:evaluation}
 
-We test a staged rollup relay with Direct Dyadic at \(W=64\) and
-\(W=65{,}536\). We compare rolling and aligned admission (Q1), check rejection
-projections and joins with synthetic logs (Q2), and measure proof readiness and
-retry outcomes on fixed workloads (Q3). A fixed-release fixture checks
-\mbox{the retry timing statistic.}\par
+We evaluate a staged rollup relay running Direct Dyadic at \(W=64\) and
+\(W=65{,}536\). Specifically, we compare rolling and aligned admission
+(\textbf{Q1}), examine rejection projections and joins on synthetic logs
+(\textbf{Q2}), and measure proof readiness and retry behavior across fixed
+workloads (\textbf{Q3}), while a fixed-release fixture checks the retry timing
+statistic.\par
 \end{samepage}
 
 \begin{samepage}
-All trials used synthetic credentials and messages. Loopback HTTPS runs measured
-proof checks and relay transitions on one Windows host with an AMD Ryzen 7 H 255,
-Node 22, and uncontributed Groth16 development keys. The timed profiles use
-Poseidon, a pinned verifier, and signed ingress tickets. The live comparison
-covers the staged workload and aligned epoch-and-lane control. A separate
-functional check exercised registrar certification outside these timings.\par
+Every trial used synthetic credentials and messages. Loopback HTTPS runs
+measured proof checks and relay transitions on a single Windows host equipped
+with an AMD Ryzen 7 H 255, Node 22, and uncontributed Groth16 development keys.
+Timed profiles use Poseidon, a pinned verifier, and signed ingress tickets; the
+live comparison spans the staged workload and an aligned epoch-and-lane
+control, and a separate functional check exercised registrar certification
+outside these timings.\par
 \end{samepage}
 
 \subsection{Q1: Rolling and aligned admission}
 \label{sec:retry}
 
-In the offline boundary replay, Direct Dyadic and plaintext rolling FIFO admit
-8 of 16 and the RLN-style epoch-and-lane control admits 16 of 16. One seed uses
-eight empty lanes at tick \(63\) and tries them again at tick \(64\). The Direct
-Dyadic and aligned counts match the live-relay archive.
+In the offline boundary replay, Direct Dyadic and plaintext rolling FIFO each
+admit 8 of 16 requests, whereas the RLN-style epoch-and-lane control admits 16
+of 16 when one seed uses eight empty lanes at tick \(63\) and retries them at
+tick \(64\). Both the Direct Dyadic and aligned counts match the live-relay
+archive.
 
 \begin{samepage}
-The timed aligned profile uses our authorization relation with one epoch
-label and the exact public tick (Appendix~\ref{app:stage-measurements}).
-The offline replay uses symbolic inputs to recompute each decision.\par
+The timed aligned profile applies our authorization relation with one epoch
+label and the exact public tick (Appendix~\ref{app:stage-measurements}), while
+the offline replay uses symbolic inputs to recompute each decision.\par
 \end{samepage}
 
-\textbf{Matched exact policies.} A width-64 pilot used two loopback runs per policy,
-prepared proofs, fresh stores, and the same 26-request, two-credential trace
-on one host. Both exact chosen-lane policies admitted the same 16 requests.
-Each of the ten blocked attempts had spare aggregate quota. Plaintext FIFO
-counts live accepts by authenticated actor across lanes and admitted all 26.
-For a relay that can defer busy-lane requests, fixing the lane lets wallets
-prove ahead of admission. The study archive reports rate-field matches in 14/14
-designated same-lane accept pairs at least a window apart for the stable key
-and 0/14 for Direct Dyadic. The supplement gives both sets of fields for each accept.
-The Direct Dyadic accepted-only WAL export copies
-verified client tags. A rotating stable-key projection trusts the operator to derive
-its tags and withhold the key and its body. The relay sees the key at admission.
-In this fixture, median warm HTTPS round trips were 30.86--32.46\,ms for the
-stable key and 31.79--32.93\,ms for Direct Dyadic (circuit and wire costs in
-Table~\ref{tab:stable-lane-control}).
+\textbf{Matched exact policies.} A width-64 pilot ran two loopback runs per
+policy using prepared proofs, fresh stores, and the identical 26-request,
+two-credential trace on one host. Both exact chosen-lane policies admitted the
+same 16 requests, and each of the ten blocked attempts had unused aggregate
+quota; plaintext FIFO counts live accepts by authenticated actor across lanes
+and admitted all 26. Where a relay can defer busy-lane requests, fixing the
+lane allows wallets to prove ahead of admission. The study archive shows rate-field matches in 14/14 designated same-lane accept
+pairs at least a window apart for the stable key and 0/14 for Direct Dyadic,
+and the supplement provides both field sets per accept. Direct Dyadic's accepted-only WAL export
+copies verified client tags, whereas a rotating stable-key projection relies on
+the operator to derive its tags and withhold the key and body while the relay
+observes the key at admission. In this fixture, median warm HTTPS round trips
+were 30.86--32.46\,ms for the stable key and 31.79--32.93\,ms for Direct Dyadic
+(circuit and wire costs in Table~\ref{tab:stable-lane-control}).
 
 \subsection{Q2: Rejection and view isolation}
 \label{sec:audit-eval}
 
-The mixed trace checks the accepted-only WAL export and staged feed across
-restarts (Appendix~\ref{app:stages}). The staged application envelope carries a
-16-byte fee hint and a signed transaction encrypted to the sequencer.
+The mixed trace tests the accepted-only WAL export and staged feed across
+restarts (Appendix~\ref{app:stages}), with each staged application envelope
+carrying a 16-byte fee hint and a signed transaction encrypted to the
+sequencer.
 
-In the WAL export, readers can match live tags within a tick. They rely on
-the operator for proof verification, binding, and completeness. A plaintext
-FIFO export gives auditors the authenticated key to count live accepts per
-actor and link those accepts across windows.
+Within the WAL export, readers can match live tags inside a single tick,
+relying on the operator for proof verification, binding, and completeness; a
+plaintext FIFO export gives auditors the authenticated key to count live
+accepts per actor and link them across windows.
 
-The cross-window replay matches envelopes, nonces, ticks, and positions
-across three policies. Direct Dyadic and FIFO admitted 24 of 25 requests.
-The aligned wrapper admitted all 25. The FIFO key linked all eight designated
-same-seed pairs one window apart. Both proof-bearing policies kept the paired tag
-sets disjoint. In two Direct Dyadic pairs, changing the later proof's
-credential still gave acceptance and disjoint tags, with envelope, nonce,
-position, and tick fixed.
+Cross-window replay matches envelopes, nonces, ticks, and positions across all
+three policies. Direct Dyadic and FIFO admitted 24 of 25 requests, whereas the
+aligned wrapper admitted all 25. The FIFO key linked all eight designated
+same-seed pairs spaced one window apart, while both proof-bearing policies kept
+paired tag sets disjoint; in two Direct Dyadic pairs, swapping the later
+proof's credential still yielded acceptance and disjoint tags with envelope,
+nonce, position, and tick unchanged.
 
-\textbf{Accepted-only WAL export.} A closed WAL or consistent copy yields
+\textbf{Accepted-only WAL export.} A closed WAL or consistent copy exposes
 position, tick, ordered tags, prelude ID, payload, and signed-packet SHA-256
-for accepts. Ordered rejections and committed rotations give position-only
-gaps. Refused controls leave no row. The operator supplies authenticated
-setup, permitted open paths, and a control trace separately. Game~2 also
-requires the plan and checked replay in Section~\ref{sec:privacy}. Both
-Direct Dyadic replays leave a gap at position 16 and no live-tag conflict
-among accepts. The detailed WAL export retains distinct rejection digests
-there.
+for accepts, while ordered rejections and committed rotations leave
+position-only gaps and refused controls emit no row. The operator supplies
+authenticated setup, permitted open paths, and a control trace separately, and
+Game~2 additionally requires the plan and checked replay from
+Section~\ref{sec:privacy}. Both Direct Dyadic replays leave a gap at position
+16 with no live-tag conflict among accepts, and the detailed WAL export retains
+distinct rejection digests at that position.
 
 Accepted WAL rows and the feed carry the application envelope. Counting each
-pair once, the controlled replay links five of eight through envelope reuse
-(one pair), a shared nonzero fee hint (one pair), and joins with separate
-synthetic timing and session logs. Live joins among endpoint bodies, replies,
-timing, and operational logs remain unmeasured.
+pair once, the controlled replay links five of eight pairs through envelope
+reuse (one pair), a shared nonzero fee hint (one pair), and joins with separate
+synthetic timing and session logs, while live joins across endpoint bodies,
+replies, timing, and operational logs remain unmeasured.
 
-\textbf{Rejected tags.} The symbolic bridge fixture runs 12 histories per
-class, each with an accept, a conflict, and an accept
+\textbf{Rejected tags.} The symbolic bridge fixture executes 12 histories per
+class, each containing an accept, a conflict, and an accept
 (Appendix~\ref{app:retry-replay}). Tag connectivity links both accepts in
 \StudyBridgeDetail{}/12 \((A,A,A)\) histories and 0/12 \((A,A,B)\) histories.
-The accepted-only symbolic WAL rows match, including the position-only gap.
-The symbolic feeds agree on IDs, payloads, and buckets. The tag test links
-0/12 per class in both projections, checking the symbolic equality pattern.
+The accepted-only symbolic WAL rows agree---including the position-only
+gap---and the symbolic feeds match on IDs, payloads, and buckets, while the tag
+test links 0/12 per class across both projections, verifying the symbolic
+equality pattern.
 
 \begin{samepage}
 Proof rendering, signing, guarded stops, and run-wide failures enter the
-comparisons in Section~\ref{sec:privacy}. Appendix~\ref{app:privacy-details}
-gives concrete bounds for the completed feed and checked audit under a
-specified fault model. The staged runs provide no estimates for either
-run-wide failure probability.\par
+Section~\ref{sec:privacy} comparisons, and Appendix~\ref{app:privacy-details}
+states concrete bounds for the completed feed and checked audit under a
+specified fault model; the staged runs provide no estimates for either run-wide
+failure probability.\par
 \end{samepage}
 
-\textbf{Signed-packet digests.} In a separate \(W=64\) duplicate-retry pair,
-a captured position-1 packet's SHA-256 matches the detailed WAL export in
-\(1/1\) original-proof and \(0/1\) fresh-proof replays. The accepted-only WAL
-export gives a gap at position 1 and the feed carries no packet digest. Each
-projection yields \(0/1\) candidate matches per replay (Appendix~\ref{app:retry-replay}).
+\textbf{Signed-packet digests.} In a separate \(W=64\) duplicate-retry pair, a
+captured position-1 packet's SHA-256 matches the detailed WAL export in \(1/1\)
+original-proof and \(0/1\) fresh-proof replays, whereas the accepted-only WAL
+export shows a gap at position 1 and the feed omits packet digests, yielding
+\(0/1\) candidate matches per replay in each projection
+(Appendix~\ref{app:retry-replay}).
 
-\textbf{Rejection replies.} With only the cause string varying, HTTP status
-and literal body separate \StudyFinePairs{}/\StudyCausePairs{} cause pairs
-with fine replies and \StudyCoarsePairs{}/\StudyCausePairs{} with coarse replies.
-HTTPS rejects stale requests before signing and root, proof, conflict, and
-duplicate failures after ordering. Invalid tickets require internal signed input.
-Timing or order can still differ. For six cases, coarse diagnosis takes
-\StudyLocalChecks{} local checks and \StudyConfirmations{} private
-confirmations, versus zero for fine replies (Appendix~\ref{app:retry-replay}).
+\textbf{Rejection replies.} When only the cause string varies, HTTP status and
+literal body separate \StudyFinePairs{}/\StudyCausePairs{} cause pairs under
+fine replies versus \StudyCoarsePairs{}/\StudyCausePairs{} under coarse
+replies. HTTPS rejects stale requests before signing and root, proof, conflict,
+and duplicate failures after ordering, while invalid tickets require internal
+signed input and timing or order can still differ. Across six cases, coarse
+diagnosis requires \StudyLocalChecks{} local checks and \StudyConfirmations{}
+private confirmations, compared with zero for fine replies
+(Appendix~\ref{app:retry-replay}).
 
 \subsection{Q3: Proof preparation and retries}
 \label{sec:retry-strategies}
 
 Backups trade unused proofs for avoided online proving.
 
-\textbf{Scheduler replay.} Jobs start with separate occupancy and retry a
-failed first check once on the successor lane modulo \(q\). Immediate and
-batch reprove and retick under deterministic service. Batch waits for the next
-four-tick boundary. Backup proves ahead for the next tick. One seeded workload
-spans \StudyRetryCells{} cells of \StudyRetryJobs{} jobs (24,576 executions,
-Appendix~\ref{app:retry-replay}).
+\textbf{Scheduler replay.} Jobs begin with independent occupancy and retry a
+failed first check once on the successor lane modulo \(q\); under deterministic
+service, immediate and batch reprove and retick, batch waits for the next
+four-tick boundary, and backup proves ahead for the next tick. One seeded
+workload spans \StudyRetryCells{} cells of \StudyRetryJobs{} jobs (24,576
+executions, Appendix~\ref{app:retry-replay}).
 
 \begin{table}[t]
 \centering
@@ -184,56 +190,54 @@ Cutoff & 12 & \sim 1.1\phantom{0} & 9 & 20 & 3 \\
 \end{table}
 
 \begin{samepage}
-At lead eight, each strategy has 128 timely first attempts and 37 timely
-retries (Table~\ref{tab:model-retries}). All \StudyLateNoLead{} stale backup sends at lead zero are
-first attempts. At \(W=65{,}536\) and lead eight,
-quotas of 2 and 16 yield \StudyTightAdmits{} and \StudyWideAdmits{} backup admissions, respectively.\par
+At lead eight, each strategy makes 128 timely first attempts and 37 timely
+retries (Table~\ref{tab:model-retries}), all \StudyLateNoLead{} stale backup
+sends at lead zero are first attempts, and at \(W=65{,}536\) with lead eight,
+quotas of 2 and 16 produce \StudyTightAdmits{} and \StudyWideAdmits{} backup
+admissions, respectively.\par
 \end{samepage}
 
-\textbf{Fixed-release conformance.} The observer gets wallet intent phase
-\(\phi\), send time \(s\), and background arrivals \(z\). In all
-\StudyRetryPairs{} pairs, batch and control share these inputs with \(s=40\).
-The statistic \((s-\phi,|\{z:\phi<z<s\}|)\) matches by construction, so zero
-empirical total variation checks the histogram for this schedule. Immediate
-and backup give \StudyImmediateShapeAdv{} and \StudyBackupShapeAdv{} against
-the same control (Appendix~\ref{app:retry-replay}). The replay leaves open timing
-leakage under evolving occupancy, \mbox{stale inputs, or joined observations.}
-
-
+\textbf{Fixed-release conformance.} The observer receives wallet intent phase
+\(\phi\), send time \(s\), and background arrivals \(z\). Across all
+\StudyRetryPairs{} pairs, batch and control share these inputs with \(s=40\),
+so \((s-\phi,|\{z:\phi<z<s\}|)\) matches by construction and zero empirical
+total variation tests the histogram for this schedule, whereas immediate and
+backup yield \StudyImmediateShapeAdv{} and \StudyBackupShapeAdv{},
+respectively, against the same control (Appendix~\ref{app:retry-replay}).
+Timing leakage under evolving occupancy, stale inputs, or joined observations
+remains open in the replay.
 
 \begin{samepage}
-\textbf{Staged HTTPS timeliness.} On the unstepped clock, tick \(t\) runs from
+\textbf{Staged HTTPS timeliness.} On the unstepped clock, tick \(t\) spans from
 \(E+tT\) to cutoff \(E+(t+1)T\) for epoch \(E\) and tick duration \(T\).
-Proving starts when root, tick, lane, payload, and nonce are ready. The client
-waits for opening to send, and queued ingress checks the exact tick before signing.\par
+Proving begins once the root, tick, lane, payload, and nonce are ready, the
+client waits for tick opening to transmit, and queued ingress checks the exact
+tick before signing.\par
 \end{samepage}
 
-
-
-With cutoff-relative release, full inputs were ready before opening in 20 of
-32 one-second first attempts. Nearest-rank p50 lead was 1,094\,ms at one second and
-1,096\,ms at twelve seconds. Every stale first attempt finished proving and
-sent after cutoff. With opening-relative release, all first attempts were late
-at 0.56\,s p50 lead and timely at 11.56\,s (Table~\ref{tab:csf-deadlines}).
-At \(W=64\), lead and the physical window (64\,s versus 768\,s) both change,
-so the comparison cannot isolate tick duration.
-
-At \(q=8\) with opening-relative release and twelve-second ticks, all 16
-disjoint-lane attempts succeeded. Eight of 16 same-lane attempts lost races
-despite free lanes on their credentials. Each HTTP~400 prompted one successful
-later-tick retry on a reserved lane (Appendix~\ref{app:stage-measurements}).
+Under cutoff-relative release, full inputs were ready ahead of opening in 20 of
+32 one-second first attempts, with nearest-rank p50 lead of 1,094\,ms at one
+second and 1,096\,ms at twelve seconds, and every stale first attempt finished
+proving and sent after cutoff. Under opening-relative release, all first
+attempts were late at 0.56\,s p50 lead and timely at 11.56\,s
+(Table~\ref{tab:csf-deadlines}); at \(W=64\), changing from one-second to
+twelve-second ticks alters both lead and the physical window (64\,s versus
+768\,s), so the comparison cannot isolate tick duration. At \(q=8\) with
+opening-relative release and twelve-second ticks, all 16 disjoint-lane attempts
+succeeded while eight of 16 same-lane attempts lost races despite free lanes on
+their credentials, and each HTTP~400 triggered one successful later-tick retry
+on a reserved lane (Appendix~\ref{app:stage-measurements}).
 
 \begin{samepage}
-\textbf{Measurement scope and ethics.} The single-host, single-writer
-loopback HTTPS trials use real Groth16 proofs. All trial credentials and
-messages are synthetic. Precomputation and retry results describe these
-fixtures. Observer access to wallet intent and the joint law of live replies,
-bodies, timing, and logs remain open, as does WAN performance. The work was
-not submitted for IRB review.\par
+\textbf{Measurement scope and ethics.} The single-host, single-writer loopback
+HTTPS trials execute real Groth16 proofs over synthetic credentials and
+messages, so precomputation and retry figures apply to these fixtures. Observer
+access to wallet intent and the joint distribution of live replies, bodies,
+timing, and logs remain open, as does WAN performance, and the work was not
+submitted for IRB review.\par
 \end{samepage}
-\noindent Appendix~\ref{app:stages} reports relay measurements, recovery,
-and the synthetic registrar certification check. The submission's SHA-256
-manifest pins the anonymous supplement. Its artifact guide gives the
-procedures referenced in Appendices~\ref{app:covers}
-and~\ref{app:stage-measurements}.
+\noindent Appendix~\ref{app:stages} reports relay measurements, recovery, and
+the synthetic registrar certification check. The submission's SHA-256 manifest
+pins the anonymous supplement, whose artifact guide details the procedures
+cited in Appendices~\ref{app:covers} and~\ref{app:stage-measurements}.
 
