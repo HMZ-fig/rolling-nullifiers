@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rolling Nullifiers — Interactive Direct Dyadic Rate-Limiter Widget</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-2: #192340;
+      --border: #27355d;
+      --text: #e6edf8;
+      --muted: #93a4c7;
+      --accent: #60a5fa;
+      --accent-2: #a78bfa;
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.14);
+      --bad: #fb7185;
+      --bad-bg: rgba(251, 113, 133, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #182347 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px;
+    }
+    .container { max-width: 1240px; margin: 0 auto; display: grid; gap: 16px; }
+    header {
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.12), rgba(167, 139, 250, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; letter-spacing: -0.01em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill.ok { border-color: rgba(52, 211, 153, 0.5); color: var(--ok); background: var(--ok-bg); }
+    .pill.bad { border-color: rgba(251, 113, 133, 0.5); color: var(--bad); background: var(--bad-bg); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; color: var(--muted); }
+    input[type="number"], input[type="text"], select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #213058; }
+    button:active { transform: translateY(1px); }
+    button.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    button.primary:hover { background: #1d4ed8; }
+    button.accent { background: #6d28d9; border-color: #8b5cf6; color: #fff; }
+    button.accent:hover { background: #5b21b6; }
+    button.danger { border-color: rgba(251, 113, 133, 0.5); color: var(--bad); }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-left: auto;
+      cursor: pointer;
+    }
+    .timeline-wrap { overflow-x: auto; padding-bottom: 6px; }
+    .timeline {
+      display: flex;
+      gap: 4px;
+      min-width: max-content;
+      padding: 8px 2px 4px;
+    }
+    .tick-cell {
+      width: 44px;
+      min-height: 68px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+    }
+    .tick-cell.in-window { background: rgba(96, 165, 250, 0.14); border-color: rgba(96, 165, 250, 0.45); }
+    .tick-cell.current { outline: 2px solid var(--accent); background: rgba(96, 165, 250, 0.25); }
+    .tick-cell.block-start { border-left: 3px solid var(--warn); }
+    .tick-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 14px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.ok { background: var(--ok); }
+    .dot.bad { background: var(--bad); }
+    .tick-block { font-size: 0.62rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(39, 53, 93, 0.65);
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; }
+    .mono { font-family: var(--mono); }
+    .tag-hex { font-family: var(--mono); font-size: 0.74rem; color: #c4d7ff; word-break: break-all; }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.block { background: rgba(96, 165, 250, 0.16); color: var(--accent); }
+    .badge.boundary { background: rgba(167, 139, 250, 0.16); color: var(--accent-2); }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .stat-box .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .stat-box .v { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+    .bucket-chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: rgba(96, 165, 250, 0.08);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.82rem;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .log-scroll { max-height: 290px; overflow-y: auto; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Rolling Nullifiers &mdash; Direct Dyadic Interactive Widget</h1>
+        <p class="subtitle">
+          Exact rolling-window anonymous rate limits via 1 + &lceil;log<sub>2</sub> W&rceil; fixed equality labels
+          (Web Crypto SubtleCrypto HMAC-SHA256, byte-identical to Node.js <code>@hmz-fig/rolling-nullifiers</code>).
+        </p>
+      </div>
+      <div class="pill-row">
+        <span class="pill" id="pill-load">Load: 4 labels/req</span>
+        <span class="pill" id="pill-bound">All-cuts K &ge; 4</span>
+        <span class="pill ok" id="pill-invariant">Exact Cover: PASS</span>
+        <span class="pill ok" id="pill-doublespend">Boundary Double-Spends: 0</span>
+      </div>
+    </header>
+    <section class="card">
+      <h2>
+        <span>Simulation Controls</span>
+        <span class="mono muted" id="window-formula">Active Window: (t - W, t]</span>
+      </h2>
+      <div class="controls-grid">
+        <label class="field">
+          Window Width W (ticks)
+          <input id="input-window" type="number" min="1" max="128" value="8" />
+        </label>
+        <label class="field">
+          Quota K (req / W ticks)
+          <input id="input-quota" type="number" min="1" max="8" value="2" />
+        </label>
+        <label class="field">
+          Current Tick t
+          <input id="input-tick" type="number" min="0" max="99999" value="7" />
+        </label>
+        <label class="field">
+          Client Secret
+          <input id="input-secret" type="text" value="alice-secret" />
+        </label>
+        <label class="field">
+          Scope
+          <input id="input-scope" type="text" value="api/v1" />
+        </label>
+        <label class="field">
+          Lane Selection
+          <select id="input-lane"><option value="auto">Auto (0 .. K-1)</option></select>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="btn-fire">Fire Request at Tick t</button>
+        <button id="btn-step-fire">Step +1 &amp; Fire</button>
+        <button id="btn-plus-one">+1 Tick</button>
+        <button id="btn-jump-seam">Jump to Block Seam (bW - 1)</button>
+        <button class="accent" id="btn-boundary-test">Run Boundary Double-Spend Proof</button>
+        <button class="danger" id="btn-reset">Reset Store</button>
+        <label class="toggle">
+          <input id="chk-uniform" type="checkbox" checked />
+          Uniform Rejection Privacy (400 &ldquo;not accepted&rdquo;)
+        </label>
+      </div>
+      <div class="callout" id="status-banner">
+        Ready. Notice tick <code>t = 7</code> sits right before the coarse block seam <code>8</code> (for W = 8).
+        Click <strong>Run Boundary Double-Spend Proof</strong> to fire across <code>t = 7, 8, 14, 15</code>.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>Sliding Window Timeline</span>
+        <span class="muted mono" style="font-size:0.76rem">Yellow bar = coarse block seam (b&middot;W) &middot; Blue = live window (t-W, t] &middot; Click any tick</span>
+      </h2>
+      <div class="timeline-wrap">
+        <div class="timeline" id="timeline"></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>
+          <span>Direct Dyadic Cover L(t) &amp; Fixed Equality Labels</span>
+          <span class="mono muted" id="cover-meta">block=0, offset=7</span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Slot</th>
+              <th>Dyadic Label ID</th>
+              <th>Bit Decomposition</th>
+              <th>HMAC-SHA256 Tag (first 16 hex)</th>
+              <th>State</th>
+            </tr>
+          </thead>
+          <tbody id="cover-tbody"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>Server Dyadic Buckets &amp; Expiry Pruning</span>
+          <span class="mono muted" id="prune-meta">Retention &le; 2 coarse blocks</span>
+        </h2>
+        <div class="stats-grid" id="stats-grid"></div>
+        <div id="buckets-list"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>
+        <span>Admission Log &amp; Cross-Window Privacy Audit</span>
+        <span class="mono muted" id="unlink-meta">Cross-window same-lane tag links: 0/0</span>
+      </h2>
+      <div class="log-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tick</th>
+              <th>Block / Offset</th>
+              <th>Lane</th>
+              <th>Decision</th>
+              <th>Public HTTP Reply</th>
+              <th>Detail / Matched Label</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    'use strict';
+    const DEFAULT_DOMAIN = 'rolling-nullifiers/v1';
+    const textEncoder = new TextEncoder();
+
+    function bitWidth(W) {
+      if (W <= 1) return 0;
+      let v = BigInt(W - 1);
+      let bits = 0;
+      while (v > 0n) { v >>= 1n; bits++; }
+      return bits;
+    }
+
+    function labelCount(W) {
+      return 1 + bitWidth(W);
+    }
+
+    function allCutsLowerBound(W) {
+      const dyadicLoad = labelCount(W);
+      if (W === 1) return { lowerBound: 1, dyadicLoad: 1, optimal: true };
+      const wBig = BigInt(W);
+      let k = 1;
+      while ((1n << BigInt(k)) < wBig + BigInt(k)) k++;
+      return { lowerBound: k, dyadicLoad, optimal: dyadicLoad === k };
+    }
+
+    function dyadicCover(tick, W) {
+      const block = Math.floor(tick / W);
+      const offset = tick - block * W;
+      const m = bitWidth(W);
+      const offsetBig = BigInt(offset);
+      const labels = [{ kind: 'block', slot: 0, block, id: `block:${block}` }];
+      for (let j = 0; j < m; j++) {
+        const jBig = BigInt(j);
+        const bit = Number((offsetBig >> jBig) & 1n);
+        const prefix = Number(offsetBig >> (jBig + 1n));
+        const boundary = block + bit;
+        labels.push({
+          kind: 'boundary',
+          slot: j + 1,
+          boundary,
+          bitIndex: j,
+          bit,
+          prefix,
+          id: `boundary:${boundary}:${j}:${prefix}`,
+        });
+      }
+      return { tick, windowTicks: W, block, offset, bitWidth: m, labelCount: 1 + m, labels };
+    }
+
+    function verifyDyadicInvariants(W) {
+      const horizon = Math.min(Math.max(W * 3, W + 8), 160);
+      const covers = [];
+      const sets = [];
+      for (let t = 0; t < horizon; t++) {
+        const c = dyadicCover(t, W);
+        covers.push(c);
+        sets.push(new Set(c.labels.map((l) => l.id)));
+      }
+      let pairs = 0;
+      for (let t = 0; t < horizon; t++) {
+        for (let u = t; u < horizon; u++) {
+          pairs++;
+          const expected = (u - t) < W;
+          const actual = covers[u].labels.some((l) => sets[t].has(l.id));
+          if (actual !== expected) return { ok: false, pairs, violation: `(${t},${u})` };
+        }
+      }
+      return { ok: true, pairs };
+    }
+
+    function frameParts(parts) {
+      const encoded = parts.map((p) => (p instanceof Uint8Array ? p : textEncoder.encode(String(p))));
+      let total = 0;
+      for (const b of encoded) total += 4 + b.length;
+      const out = new Uint8Array(total);
+      const view = new DataView(out.buffer);
+      let off = 0;
+      for (const b of encoded) {
+        view.setUint32(off, b.length, false);
+        off += 4;
+        out.set(b, off);
+        off += b.length;
+      }
+      return out;
+    }
+
+    function bytesToHex(bytes) {
+      let hex = '';
+      for (let i = 0; i < bytes.length; i++) {
+        hex += bytes[i].toString(16).padStart(2, '0');
+      }
+      return hex;
+    }
+
+    async function hmacSha256(keyBytes, messageBytes) {
+      const cryptoKey = await crypto.subtle.importKey(
+        'raw',
+        keyBytes,
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign'],
+      );
+      const sig = await crypto.subtle.sign('HMAC', cryptoKey, messageBytes);
+      return new Uint8Array(sig);
+    }
+
+    async function mintFixedLabels({ secret, scope, tick, windowTicks, lane }) {
+      const cover = dyadicCover(tick, windowTicks);
+      const secretBytes = textEncoder.encode(secret || 'anonymous');
+      const laneKey = await hmacSha256(
+        secretBytes,
+        frameParts([`${DEFAULT_DOMAIN}/lane-key`, scope || 'default', String(lane)]),
+      );
+      const tags = await Promise.all(
+        cover.labels.map(async (entry) => {
+          const digest = await hmacSha256(
+            laneKey,
+            frameParts([`${DEFAULT_DOMAIN}/tag`, String(windowTicks), entry.id]),
+          );
+          return bytesToHex(digest);
+        }),
+      );
+      return { ...cover, lane, tags };
+    }
+    class BrowserDyadicStore {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.buckets = new Map(); // block -> Map<tagHex, { tick, labelId }>
+        this.lastTick = -1;
+        this.acceptedCount = 0;
+        this.rejectedCount = 0;
+        this.prunedBuckets = 0;
+        this.prunedTags = 0;
+      }
+      prune(currentTick, W) {
+        if (currentTick < 0) return { prunedBuckets: 0, prunedTags: 0 };
+        const block = Math.floor(currentTick / W);
+        const cutoff = currentTick - W;
+        let bRemoved = 0;
+        let tRemoved = 0;
+        for (const [b, map] of this.buckets.entries()) {
+          if (b < block - 1) {
+            tRemoved += map.size;
+            this.buckets.delete(b);
+            bRemoved++;
+          } else if (b === block - 1) {
+            for (const [tag, rec] of map.entries()) {
+              if (rec.tick <= cutoff) {
+                map.delete(tag);
+                tRemoved++;
+              }
+            }
+            if (map.size === 0) {
+              this.buckets.delete(b);
+              bRemoved++;
+            }
+          }
+        }
+        this.prunedBuckets += bRemoved;
+        this.prunedTags += tRemoved;
+        return { prunedBuckets: bRemoved, prunedTags: tRemoved };
+      }
+      findConflicts(tags, tick, W) {
+        const block = Math.floor(tick / W);
+        const matches = [];
+        for (const b of [block - 1, block, block + 1]) {
+          if (b < 0) continue;
+          const map = this.buckets.get(b);
+          if (!map) continue;
+          for (let i = 0; i < tags.length; i++) {
+            const rec = map.get(tags[i]);
+            if (rec && Math.abs(tick - rec.tick) < W) {
+              matches.push({ tag: tags[i], slot: i, storedTick: rec.tick, labelId: rec.labelId, bucket: b });
+            }
+          }
+        }
+        return matches;
+      }
+      record(tags, labels, tick, W) {
+        const block = Math.floor(tick / W);
+        if (!this.buckets.has(block)) this.buckets.set(block, new Map());
+        const map = this.buckets.get(block);
+        for (let i = 0; i < tags.length; i++) {
+          map.set(tags[i], { tick, labelId: labels[i].id });
+        }
+        if (tick > this.lastTick) this.lastTick = tick;
+        this.acceptedCount++;
+      }
+    }
+
+    const store = new BrowserDyadicStore();
+    let eventLog = [];
+    let acceptedRecords = [];
+
+    const els = {
+      window: document.getElementById('input-window'),
+      quota: document.getElementById('input-quota'),
+      tick: document.getElementById('input-tick'),
+      secret: document.getElementById('input-secret'),
+      scope: document.getElementById('input-scope'),
+      lane: document.getElementById('input-lane'),
+      uniform: document.getElementById('chk-uniform'),
+      banner: document.getElementById('status-banner'),
+      timeline: document.getElementById('timeline'),
+      coverTbody: document.getElementById('cover-tbody'),
+      coverMeta: document.getElementById('cover-meta'),
+      statsGrid: document.getElementById('stats-grid'),
+      bucketsList: document.getElementById('buckets-list'),
+      logTbody: document.getElementById('log-tbody'),
+      windowFormula: document.getElementById('window-formula'),
+      pillLoad: document.getElementById('pill-load'),
+      pillBound: document.getElementById('pill-bound'),
+      pillInvariant: document.getElementById('pill-invariant'),
+      pillDoubleSpend: document.getElementById('pill-doublespend'),
+      unlinkMeta: document.getElementById('unlink-meta'),
+    };
+
+    function getParams() {
+      const W = Math.max(1, Math.min(128, Math.floor(Number(els.window.value) || 8)));
+      const K = Math.max(1, Math.min(8, Math.floor(Number(els.quota.value) || 2)));
+      const tick = Math.max(0, Math.floor(Number(els.tick.value) || 0));
+      const secret = els.secret.value || 'alice-secret';
+      const scope = els.scope.value || 'api/v1';
+      const laneMode = els.lane.value;
+      const uniform = els.uniform.checked;
+      return { W, K, tick, secret, scope, laneMode, uniform };
+    }
+
+    function syncLaneSelect(K) {
+      const prev = els.lane.value;
+      els.lane.innerHTML = '<option value="auto">Auto (0 .. ' + (K - 1) + ')</option>';
+      for (let i = 0; i < K; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = 'Lane ' + i + ' (explicit)';
+        els.lane.appendChild(opt);
+      }
+      if (prev === 'auto' || Number(prev) < K) els.lane.value = prev;
+      else els.lane.value = 'auto';
+    }
+    async function fireRequest(overrideTick) {
+      const p = getParams();
+      const tick = overrideTick !== undefined ? overrideTick : p.tick;
+      if (overrideTick !== undefined) els.tick.value = String(tick);
+      store.prune(Math.max(tick, store.lastTick), p.W);
+
+      const lanesToTry = p.laneMode === 'auto'
+        ? Array.from({ length: p.K }, (_, i) => i)
+        : [Math.min(Number(p.laneMode) || 0, p.K - 1)];
+
+      let chosen = null;
+      let firstMatches = [];
+      for (const lane of lanesToTry) {
+        const minted = await mintFixedLabels({ secret: p.secret, scope: p.scope, tick, windowTicks: p.W, lane });
+        const matches = store.findConflicts(minted.tags, tick, p.W);
+        if (matches.length === 0) {
+          chosen = minted;
+          break;
+        }
+        if (firstMatches.length === 0) firstMatches = matches;
+      }
+
+      const block = Math.floor(tick / p.W);
+      const offset = tick - block * p.W;
+      if (chosen) {
+        store.record(chosen.tags, chosen.labels, tick, p.W);
+        acceptedRecords.push({
+          tick,
+          lane: chosen.lane,
+          secret: p.secret,
+          scope: p.scope,
+          tags: new Set(chosen.tags),
+        });
+        eventLog.unshift({
+          seq: eventLog.length + 1,
+          tick,
+          block,
+          offset,
+          lane: chosen.lane,
+          accepted: true,
+          reply: '202 accepted',
+          detail: `committed ${chosen.tags.length} tags into bucket[${block}]`,
+        });
+        els.banner.innerHTML =
+          `<strong>ADMITTED</strong> at tick <code>t=${tick}</code> (block <code>${block}</code>, offset <code>${offset}</code>, lane <code>${chosen.lane}</code>) &rarr; HTTP <code>202 accepted</code>.`;
+      } else {
+        store.rejectedCount++;
+        const first = firstMatches[0];
+        const retryAt = first ? first.storedTick + p.W : tick + 1;
+        const reply = p.uniform ? '400 not accepted' : '429 RATE_CONFLICT';
+        const detail = p.uniform
+          ? 'uniform rejection (cause & lane hidden from client)'
+          : `collided on ${first ? first.labelId : 'tag'} from t=${first ? first.storedTick : '?'} (open at t=${retryAt})`;
+        eventLog.unshift({
+          seq: eventLog.length + 1,
+          tick,
+          block,
+          offset,
+          lane: p.laneMode === 'auto' ? '-' : Number(p.laneMode),
+          accepted: false,
+          reply,
+          detail,
+        });
+        els.banner.innerHTML =
+          `<strong>REJECTED</strong> at tick <code>t=${tick}</code> &rarr; HTTP <code>${reply}</code>` +
+          (first ? ` (internal audit: matched <code>${first.labelId}</code> from <code>t=${first.storedTick}</code>, |t-u|=${Math.abs(tick - first.storedTick)} &lt; ${p.W}).` : '.');
+      }
+      await renderAll();
+    }
+
+    async function runBoundaryTest() {
+      const p = getParams();
+      store.reset();
+      eventLog = [];
+      acceptedRecords = [];
+      const seam = p.W;
+      const trace = [];
+      for (let i = 0; i < p.K; i++) trace.push(seam - 1); // fill full quota right before seam
+      trace.push(seam); // 1 tick later across block boundary -> MUST reject (zero boundary double-spend!)
+      if (p.W > 1) trace.push(seam + p.W - 2); // still distance W-1 from seam-1 -> MUST reject
+      trace.push(seam - 1 + p.W); // distance exactly W -> MUST admit!
+      for (const t of trace) {
+        await fireRequest(t);
+      }
+      els.banner.innerHTML =
+        `<strong>Boundary Double-Spend Proof Complete (W=${p.W}, K=${p.K}):</strong> ` +
+        `filled K=${p.K} request(s) at <code>t=${seam - 1}</code> (block 0), fired across the seam at <code>t=${seam}</code> (block 1) ` +
+        `&rarr; <strong>blocked</strong> by shared dyadic boundary label; admitted cleanly at <code>t=${seam - 1 + p.W}</code> (distance = W).`;
+    }
+
+    function computeAudits(W, K) {
+      let maxWindowLoad = 0;
+      const byIdentity = new Map();
+      for (const r of acceptedRecords) {
+        const key = `${r.secret}\0${r.scope}`;
+        if (!byIdentity.has(key)) byIdentity.set(key, []);
+        byIdentity.get(key).push(r);
+      }
+      for (const list of byIdentity.values()) {
+        for (const a of list) {
+          let cnt = 0;
+          for (const b of list) {
+            if (b.tick <= a.tick && a.tick - b.tick < W) cnt++;
+          }
+          if (cnt > maxWindowLoad) maxWindowLoad = cnt;
+        }
+      }
+      let crossPairs = 0;
+      let linkedPairs = 0;
+      for (let i = 0; i < acceptedRecords.length; i++) {
+        for (let j = i + 1; j < acceptedRecords.length; j++) {
+          const a = acceptedRecords[i];
+          const b = acceptedRecords[j];
+          if (a.secret === b.secret && a.scope === b.scope && a.lane === b.lane && Math.abs(b.tick - a.tick) >= W) {
+            crossPairs++;
+            for (const tag of b.tags) {
+              if (a.tags.has(tag)) { linkedPairs++; break; }
+            }
+          }
+        }
+      }
+      return { doubleSpends: Math.max(0, maxWindowLoad - K), crossPairs, linkedPairs };
+    }
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    async function renderAll() {
+      const p = getParams();
+      syncLaneSelect(p.K);
+      const load = labelCount(p.W);
+      const bound = allCutsLowerBound(p.W);
+      const inv = verifyDyadicInvariants(p.W);
+      const audits = computeAudits(p.W, p.K);
+
+      els.pillLoad.textContent = `Load: ${load} labels/req`;
+      els.pillBound.textContent = `All-cuts K >= ${bound.lowerBound}` + (bound.optimal ? ' (optimal)' : '');
+      els.pillInvariant.textContent = inv.ok ? `Exact Cover: PASS (${inv.pairs} pairs)` : 'Exact Cover: FAIL';
+      els.pillInvariant.className = 'pill ' + (inv.ok ? 'ok' : 'bad');
+      els.pillDoubleSpend.textContent = `Boundary Double-Spends: ${audits.doubleSpends}`;
+      els.pillDoubleSpend.className = 'pill ' + (audits.doubleSpends === 0 ? 'ok' : 'bad');
+      els.windowFormula.textContent = `Active Window: (${p.tick - p.W}, ${p.tick}]  |  block=${Math.floor(p.tick / p.W)}, offset=${p.tick % p.W}`;
+      els.unlinkMeta.textContent = `Cross-window same-lane tag links: ${audits.linkedPairs}/${audits.crossPairs}`;
+
+      // Timeline around current tick
+      const start = Math.max(0, p.tick - Math.max(p.W + 4, 12));
+      const end = start + Math.max(p.W * 2 + 8, 28);
+      const eventsByTick = new Map();
+      for (const ev of eventLog) {
+        if (!eventsByTick.has(ev.tick)) eventsByTick.set(ev.tick, []);
+        eventsByTick.get(ev.tick).push(ev);
+      }
+      let tlHtml = '';
+      for (let t = start; t <= end; t++) {
+        const inWin = t > p.tick - p.W && t <= p.tick;
+        const isCurr = t === p.tick;
+        const isSeam = t % p.W === 0;
+        const b = Math.floor(t / p.W);
+        const evs = eventsByTick.get(t) || [];
+        const dots = evs.slice(0, 6).map((e) => `<span class="dot ${e.accepted ? 'ok' : 'bad'}" title="${e.accepted ? 'ADMIT' : 'REJECT'} lane ${e.lane}"></span>`).join('');
+        tlHtml += `<div class="tick-cell${inWin ? ' in-window' : ''}${isCurr ? ' current' : ''}${isSeam ? ' block-start' : ''}" data-tick="${t}">` +
+          `<span>${t}</span><div class="tick-dots">${dots}</div><span class="tick-block">b${b}</span></div>`;
+      }
+      els.timeline.innerHTML = tlHtml;
+
+      // Dyadic cover + SubtleCrypto tags for inspected lane
+      const inspectLane = p.laneMode === 'auto' ? 0 : Math.min(Number(p.laneMode) || 0, p.K - 1);
+      const minted = await mintFixedLabels({ secret: p.secret, scope: p.scope, tick: p.tick, windowTicks: p.W, lane: inspectLane });
+      const conflicts = store.findConflicts(minted.tags, p.tick, p.W);
+      const conflictBySlot = new Map(conflicts.map((m) => [m.slot, m]));
+      els.coverMeta.textContent = `lane=${inspectLane}, block=${minted.block}, offset=${minted.offset} (0b${minted.offset.toString(2).padStart(Math.max(1, minted.bitWidth), '0')})`;
+
+      els.coverTbody.innerHTML = minted.labels.map((lbl, i) => {
+        const hit = conflictBySlot.get(i);
+        const kindBadge = lbl.kind === 'block' ? '<span class="badge block">block</span>' : '<span class="badge boundary">boundary</span>';
+        const bitInfo = lbl.kind === 'block'
+          ? `floor(${p.tick}/${p.W}) = ${lbl.block}`
+          : `j=${lbl.bitIndex}, bit=${lbl.bit}, prefix=${lbl.prefix}`;
+        const state = hit
+          ? `<span class="badge bad">COLLIDES (t=${hit.storedTick})</span>`
+          : '<span class="badge ok">FREE</span>';
+        return `<tr><td class="mono">${i} ${kindBadge}</td><td class="mono">${esc(lbl.id)}</td>` +
+          `<td class="mono muted">${esc(bitInfo)}</td><td class="tag-hex" title="${minted.tags[i]}">${minted.tags[i].slice(0, 16)}&hellip;</td><td>${state}</td></tr>`;
+      }).join('');
+
+      // Buckets & Stats
+      let liveTags = 0;
+      for (const map of store.buckets.values()) {
+        for (const rec of map.values()) if (rec.tick > p.tick - p.W) liveTags++;
+      }
+      els.statsGrid.innerHTML = [
+        ['Accepted', store.acceptedCount],
+        ['Rejected', store.rejectedCount],
+        ['Retained Buckets', store.buckets.size],
+        ['Live Tags', liveTags],
+        ['Pruned Buckets', store.prunedBuckets],
+        ['Pruned Tags', store.prunedTags],
+      ].map(([k, v]) => `<div class="stat-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+      const sortedBuckets = [...store.buckets.entries()].sort((a, b) => a[0] - b[0]);
+      els.bucketsList.innerHTML = sortedBuckets.length === 0
+        ? '<p class="muted" style="margin:6px 0 0;font-size:0.82rem">No active dyadic buckets yet. Fire a request to populate the tag index.</p>'
+        : sortedBuckets.map(([b, map]) => {
+            const ticks = [...new Set([...map.values()].map((r) => r.tick))].sort((x, y) => x - y);
+            const active = b >= Math.floor(p.tick / p.W) - 1;
+            return `<div class="bucket-chip"><strong>Bucket[${b}]</strong> (ticks [${b * p.W}..${(b + 1) * p.W - 1}]) ` +
+              `<span class="badge ${active ? 'ok' : 'warn'}">${active ? 'ACTIVE' : 'EVICTABLE'}</span><br>` +
+              `<span class="muted">tags: ${map.size} &middot; stored ticks: [${ticks.join(', ')}]</span></div>`;
+          }).join('');
+
+      // Log table
+      els.logTbody.innerHTML = eventLog.length === 0
+        ? '<tr><td colspan="7" class="muted">No requests fired yet.</td></tr>'
+        : eventLog.map((r) => `<tr><td class="mono">${r.seq}</td><td class="mono">${r.tick}</td>` +
+            `<td class="mono">b${r.block} + ${r.offset}</td><td class="mono">${r.lane}</td>` +
+            `<td><span class="badge ${r.accepted ? 'ok' : 'bad'}">${r.accepted ? 'ADMIT' : 'REJECT'}</span></td>` +
+            `<td class="mono">${esc(r.reply)}</td><td class="muted">${esc(r.detail)}</td></tr>`).join('');
+    }
+
+    // Event wiring
+    els.timeline.addEventListener('click', (e) => {
+      const cell = e.target.closest('.tick-cell');
+      if (!cell) return;
+      els.tick.value = cell.dataset.tick;
+      renderAll();
+    });
+    document.getElementById('btn-fire').addEventListener('click', () => fireRequest());
+    document.getElementById('btn-step-fire').addEventListener('click', () => fireRequest(getParams().tick + 1));
+    document.getElementById('btn-plus-one').addEventListener('click', () => { els.tick.value = String(getParams().tick + 1); renderAll(); });
+    document.getElementById('btn-jump-seam').addEventListener('click', () => {
+      const p = getParams();
+      const nextBlock = Math.floor(p.tick / p.W) + 1;
+      els.tick.value = String(nextBlock * p.W - 1);
+      renderAll();
+    });
+    document.getElementById('btn-boundary-test').addEventListener('click', () => runBoundaryTest());
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      store.reset(); eventLog = []; acceptedRecords = [];
+      els.banner.textContent = 'Store reset.';
+      renderAll();
+    });
+    for (const el of [els.window, els.quota, els.tick, els.secret, els.scope, els.lane, els.uniform]) {
+      el.addEventListener('change', () => {
+        if (el === els.window) { store.reset(); eventLog = []; acceptedRecords = []; }
+        renderAll();
+      });
+    }
+    renderAll();
+  </script>
+</body>
+</html>

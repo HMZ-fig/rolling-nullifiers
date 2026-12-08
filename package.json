@@ -1,0 +1,49 @@
+{
+  "name": "@hmz-fig/rolling-nullifiers",
+  "version": "1.0.0",
+  "description": "Zero-dependency Direct Dyadic fixed equality labels for exact rolling-window anonymous rate limiting, CLI, HTTP middleware, and interactive web widget.",
+  "type": "module",
+  "license": "MIT",
+  "author": "HMZ-fig",
+  "homepage": "https://github.com/HMZ-fig/rolling-nullifiers",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HMZ-fig/rolling-nullifiers.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "rolling-nullifiers",
+    "rate-limiting",
+    "sliding-window",
+    "dyadic-cover",
+    "privacy",
+    "nullifier",
+    "zero-knowledge",
+    "middleware"
+  ],
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./dyadic": "./src/dyadic.mjs",
+    "./nullifier": "./src/nullifier.mjs",
+    "./limiter": "./src/limiter.mjs"
+  },
+  "bin": {
+    "rolling-nullifiers": "./bin/rolling-cli.mjs"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "circuits/",
+    "demo/",
+    "examples/",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node examples/http-server.mjs"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.zkey
+*.wasm
+*.r1cs
+*.sym
+dist/
+tmp/
